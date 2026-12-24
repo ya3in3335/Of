@@ -98,6 +98,31 @@ safe: if you lose it, you can no longer publish updates.
 
 Smaller APKs, one per CPU type: `flutter build apk --release --split-per-abi --dart-define-from-file=env/prod.json`.
 
+### Building on GitHub instead of on your machine
+
+`.github/workflows/build-apk.yml` builds the APK on every push and on
+**Actions → Build APK → Run workflow**. Download it from the run's
+**outifor-apk** artifact. Push a `v1.0.0`-style tag and the APK is attached to
+a GitHub release as well.
+
+Add these in **Settings → Secrets and variables → Actions** (repository
+secrets). Without the first two the workflow still produces an APK, but it
+opens on the "not configured" screen and the file is named
+`outifor-release-unconfigured.apk`.
+
+| Secret | Needed for |
+|---|---|
+| `SUPABASE_URL` | A working build |
+| `SUPABASE_ANON_KEY` | A working build |
+| `LOGIN_DOMAIN` | Optional, defaults to `outifor.local` |
+| `ANDROID_KEYSTORE_BASE64` | Real release signing: `base64 -w0 ~/outifor-release.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | Real release signing |
+| `ANDROID_KEY_ALIAS` | Real release signing |
+| `ANDROID_KEY_PASSWORD` | Real release signing |
+
+Without the keystore secrets the APK is signed with the debug key: fine for
+your own phones, not for distribution.
+
 ## 7. Optional configuration (`env/prod.json`)
 
 | Key | Default | Purpose |
