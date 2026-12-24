@@ -165,5 +165,13 @@ flutter build apk --release --split-per-abi --dart-define=DEMO_MODE=true
 
 The demo uses an in-memory backend that enforces the same role rules, holds
 sample data, and resets on restart. Every screen carries a "DEMO" ribbon. The
-login screen offers two accounts: `admin` / `demo1234` and `livreur` / `demo1234`.
+login screen shows two buttons that sign in with one tap — **admin**
+(`admin` / `demo1234`) and **livreur** (`livreur` / `demo1234`) — so a demo in
+front of a client needs no typing. The credentials stay printed on the
+buttons, and the fields are filled as they sign in, so the viewer sees which
+account is being used. A third demo account, `ancien` / `demo1234`, exists to
+show a deactivated account being refused; it has no button, type it in.
+
+The GitHub Actions workflow builds this demo APK on every run as well
+(`outifor-demo.apk`, artifact `outifor-demo-apk`), so it needs no secrets.
 Never distribute a demo build as the production app.

@@ -381,5 +381,6 @@
   "mapNoLocationHint": "Ce client n’a pas encore de coordonnées. Ouvrez la fiche pour voir l’adresse.",
   "mapShowOnMap": "Voir sur la carte",
   "mapNearestFirst": "Les plus proches",
-  "mapSearchNoResults": "Aucun client ne correspond"
+  "mapSearchNoResults": "Aucun client ne correspond",
+  "demoTapToSignIn": "Touchez pour entrer"
 }

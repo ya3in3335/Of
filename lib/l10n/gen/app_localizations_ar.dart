@@ -1297,4 +1297,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mapSearchNoResults => 'ما كاين حتى زبون مطابق';
+
+  @override
+  String get demoTapToSignIn => 'اضغط للدخول مباشرة';
 }

@@ -381,5 +381,6 @@
   "mapNoLocationHint": "هذا الزبون ما عندوش إحداثيات. افتح ملفه باش تشوف العنوان.",
   "mapShowOnMap": "أظهر على الخريطة",
   "mapNearestFirst": "الأقرب أولاً",
-  "mapSearchNoResults": "ما كاين حتى زبون مطابق"
+  "mapSearchNoResults": "ما كاين حتى زبون مطابق",
+  "demoTapToSignIn": "اضغط للدخول مباشرة"
 }

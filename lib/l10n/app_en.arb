@@ -692,5 +692,6 @@
   "mapNoLocationHint": "This customer has no coordinates yet. Open the profile to see the address.",
   "mapShowOnMap": "Show on map",
   "mapNearestFirst": "Nearest first",
-  "mapSearchNoResults": "No customer matches"
+  "mapSearchNoResults": "No customer matches",
+  "demoTapToSignIn": "Tap to sign in"
 }

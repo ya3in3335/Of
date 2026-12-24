@@ -2391,6 +2391,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No customer matches'**
   String get mapSearchNoResults;
+
+  /// No description provided for @demoTapToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to sign in'**
+  String get demoTapToSignIn;
 }
 
 class _AppLocalizationsDelegate

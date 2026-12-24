@@ -1311,4 +1311,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapSearchNoResults => 'Aucun client ne correspond';
+
+  @override
+  String get demoTapToSignIn => 'Touchez pour entrer';
 }

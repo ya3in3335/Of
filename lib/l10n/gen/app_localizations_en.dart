@@ -1300,4 +1300,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapSearchNoResults => 'No customer matches';
+
+  @override
+  String get demoTapToSignIn => 'Tap to sign in';
 }

@@ -12,6 +12,10 @@ import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/common.dart';
 import 'auth_controller.dart';
 
+/// Demo build only: the password behind the one-tap demo buttons. It exists
+/// only when DEMO_MODE is set, and the demo backend is in-memory.
+const _demoPassword = 'demo1234';
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -26,6 +30,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordFocus = FocusNode();
   bool _obscure = true;
   String? _error;
+  String? _demoBusy;
 
   @override
   void dispose() {
@@ -44,6 +49,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authControllerProvider.notifier).signIn(identifier: _identifier.text, password: _password.text);
     } on AppException catch (e) {
       if (mounted) setState(() => _error = errorMessage(context, e));
+    }
+  }
+
+  /// Fills the form and signs in straight away, so a demo needs one tap.
+  /// The fields are still filled, so the person watching sees the account used.
+  Future<void> _demoSignIn(String username) async {
+    FocusScope.of(context).unfocus();
+    _identifier.text = username;
+    _password.text = _demoPassword;
+    setState(() {
+      _error = null;
+      _demoBusy = username;
+    });
+    ref.read(authControllerProvider.notifier).clearSignOutReason();
+    try {
+      await ref.read(authControllerProvider.notifier).signIn(identifier: username, password: _demoPassword);
+    } on AppException catch (e) {
+      if (mounted) setState(() => _error = errorMessage(context, e));
+    } finally {
+      if (mounted) setState(() => _demoBusy = null);
     }
   }
 
@@ -144,12 +169,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       AsyncButton(label: l10n.loginButton, icon: Icons.login_rounded, onPressed: _submit),
                       if (AppConfig.demoMode) ...[
                         const SizedBox(height: Space.lg),
-                        _DemoAccounts(
-                          onPick: (u) {
-                            _identifier.text = u;
-                            _password.text = 'demo1234';
-                          },
-                        ),
+                        _DemoAccounts(busy: _demoBusy, onSignIn: _demoSignIn),
                       ],
                       const SizedBox(height: Space.lg),
                       Row(
@@ -204,30 +224,46 @@ class _LanguageButton extends ConsumerWidget {
   }
 }
 
-/// Demo build only: explains that data is fictitious and offers the two accounts.
+/// Demo build only: explains that data is fictitious and signs in with one tap.
 class _DemoAccounts extends StatelessWidget {
-  const _DemoAccounts({required this.onPick});
-  final ValueChanged<String> onPick;
+  const _DemoAccounts({required this.onSignIn, this.busy});
+
+  /// Signs in as that account immediately.
+  final ValueChanged<String> onSignIn;
+
+  /// The account currently signing in, if any: its button shows a spinner and
+  /// the other one is disabled so two sign-ins cannot overlap.
+  final String? busy;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    Widget account(String username, String role, IconData icon) => Expanded(
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: Space.sm)),
-        onPressed: () => onPick(username),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 20),
-            const SizedBox(height: 2),
-            Text(role, style: text.labelMedium, textAlign: TextAlign.center),
-            Text('$username / demo1234', textDirection: TextDirection.ltr, style: text.bodySmall),
-          ],
+    Widget account(String username, String role, IconData icon) {
+      final signingIn = busy == username;
+      return Expanded(
+        child: OutlinedButton(
+          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: Space.sm)),
+          onPressed: busy != null ? null : () => onSignIn(username),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 20,
+                width: 20,
+                child: signingIn
+                    ? const CircularProgressIndicator(strokeWidth: 2)
+                    : Icon(icon, size: 20),
+              ),
+              const SizedBox(height: 2),
+              Text(role, style: text.labelMedium, textAlign: TextAlign.center),
+              Text('$username / $_demoPassword', textDirection: TextDirection.ltr, style: text.bodySmall),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: AppColors.warningSoft, borderRadius: Radii.field),
@@ -243,6 +279,19 @@ class _DemoAccounts extends StatelessWidget {
           ),
           const SizedBox(height: Space.xxs),
           Text(l10n.demoLoginBody, style: text.bodySmall),
+          const SizedBox(height: Space.xxs),
+          Row(
+            children: [
+              const Icon(Icons.touch_app_outlined, size: 14, color: AppColors.warning),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  l10n.demoTapToSignIn,
+                  style: text.labelSmall?.copyWith(color: AppColors.warning, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: Space.sm),
           Row(
             children: [
