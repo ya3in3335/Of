@@ -267,12 +267,14 @@ class SearchField extends StatelessWidget {
     this.autofocus = false,
     this.focusNode,
     this.onTap,
+    this.onSubmitted,
     this.readOnly = false,
   });
 
   final TextEditingController? controller;
   final String hint;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final bool autofocus;
   final FocusNode? focusNode;
   final VoidCallback? onTap;
@@ -289,6 +291,7 @@ class SearchField extends StatelessWidget {
         readOnly: readOnly,
         onTap: onTap,
         onChanged: onChanged,
+        onSubmitted: onSubmitted,
         textInputAction: TextInputAction.search,
         autocorrect: false,
         enableSuggestions: false,

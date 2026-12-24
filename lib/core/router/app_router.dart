@@ -13,6 +13,7 @@ import '../../features/customers/directory_screen.dart';
 import '../../features/customers/duplicates_screen.dart';
 import '../../features/dashboard/admin_dashboard_screen.dart';
 import '../../features/dashboard/employee_home_screen.dart';
+import '../../features/dashboard/stats_screen.dart';
 import '../../features/employees/employee_details_screen.dart';
 import '../../features/employees/employee_form_screen.dart';
 import '../../features/employees/employees_screen.dart';
@@ -35,6 +36,7 @@ abstract final class Routes {
 
   // Admin shell
   static const dashboard = '/dashboard';
+  static const stats = '/stats';
   static const customers = '/customers';
   static const employees = '/employees';
   static const map = '/map';
@@ -67,6 +69,7 @@ abstract final class Routes {
 
 const _adminOnlyPrefixes = [
   Routes.dashboard,
+  Routes.stats,
   Routes.customers,
   Routes.employees,
   Routes.map,
@@ -153,6 +156,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.dashboard, builder: (_, _) => const AdminDashboardScreen())],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: Routes.stats, builder: (_, _) => const AdminStatsScreen())],
           ),
           StatefulShellBranch(
             routes: [GoRoute(path: Routes.customers, builder: (_, _) => const DirectoryScreen())],

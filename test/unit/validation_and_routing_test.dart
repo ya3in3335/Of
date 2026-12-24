@@ -125,6 +125,7 @@ void main() {
     test('employees cannot open admin screens', () {
       for (final loc in [
         '/dashboard',
+        '/stats',
         '/customers',
         '/employees',
         '/employee/x',
@@ -160,6 +161,7 @@ void main() {
       expect(go('/home', admin), Routes.dashboard);
       expect(go('/customer/abc/edit', admin), isNull);
       expect(go('/employees', admin), isNull);
+      expect(go('/stats', admin), isNull);
     });
   });
 }

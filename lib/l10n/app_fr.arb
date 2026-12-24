@@ -369,5 +369,17 @@
   "languageSystemHint": "Suit les réglages du téléphone",
   "languageNote": "Les noms des clients sont toujours affichés tels qu’ils ont été saisis.",
   "signOutTitle": "Se déconnecter ?",
-  "signOutBody": "Les données clients enregistrées sur ce téléphone seront effacées."
+  "signOutBody": "Les données clients enregistrées sur ce téléphone seront effacées.",
+  "navStats": "Stats",
+  "statsTitle": "Statistiques",
+  "statsSubtitle": "Aperçu du répertoire et de l’équipe",
+  "statsCustomersSection": "Clients",
+  "statsTeamSection": "Équipe",
+  "mapSearchHint": "Chercher un client sur la carte",
+  "mapFilterResults": "{count} correspondent",
+  "mapNoLocation": "Sans GPS",
+  "mapNoLocationHint": "Ce client n’a pas encore de coordonnées. Ouvrez la fiche pour voir l’adresse.",
+  "mapShowOnMap": "Voir sur la carte",
+  "mapNearestFirst": "Les plus proches",
+  "mapSearchNoResults": "Aucun client ne correspond"
 }

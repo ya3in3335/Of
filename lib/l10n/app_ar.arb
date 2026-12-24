@@ -369,5 +369,17 @@
   "languageSystemHint": "تتبع إعدادات الهاتف",
   "languageNote": "تظهر أسماء الزبائن دائمًا كما أُدخلت.",
   "signOutTitle": "تسجيل الخروج؟",
-  "signOutBody": "سيتم مسح بيانات الزبائن المحفوظة على هذا الهاتف."
+  "signOutBody": "سيتم مسح بيانات الزبائن المحفوظة على هذا الهاتف.",
+  "navStats": "إحصائيات",
+  "statsTitle": "الإحصائيات",
+  "statsSubtitle": "نظرة سريعة على الدليل والفريق",
+  "statsCustomersSection": "الزبائن",
+  "statsTeamSection": "الفريق",
+  "mapSearchHint": "ابحث عن زبون في الخريطة",
+  "mapFilterResults": "{count} مطابقة للبحث",
+  "mapNoLocation": "بدون موقع",
+  "mapNoLocationHint": "هذا الزبون ما عندوش إحداثيات. افتح ملفه باش تشوف العنوان.",
+  "mapShowOnMap": "أظهر على الخريطة",
+  "mapNearestFirst": "الأقرب أولاً",
+  "mapSearchNoResults": "ما كاين حتى زبون مطابق"
 }

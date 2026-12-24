@@ -1273,4 +1273,42 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signOutBody =>
       'Les données clients enregistrées sur ce téléphone seront effacées.';
+
+  @override
+  String get navStats => 'Stats';
+
+  @override
+  String get statsTitle => 'Statistiques';
+
+  @override
+  String get statsSubtitle => 'Aperçu du répertoire et de l’équipe';
+
+  @override
+  String get statsCustomersSection => 'Clients';
+
+  @override
+  String get statsTeamSection => 'Équipe';
+
+  @override
+  String get mapSearchHint => 'Chercher un client sur la carte';
+
+  @override
+  String mapFilterResults(int count) {
+    return '$count correspondent';
+  }
+
+  @override
+  String get mapNoLocation => 'Sans GPS';
+
+  @override
+  String get mapNoLocationHint => 'Ce client n’a pas encore de coordonnées. Ouvrez la fiche pour voir l’adresse.';
+
+  @override
+  String get mapShowOnMap => 'Voir sur la carte';
+
+  @override
+  String get mapNearestFirst => 'Les plus proches';
+
+  @override
+  String get mapSearchNoResults => 'Aucun client ne correspond';
 }

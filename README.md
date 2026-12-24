@@ -19,12 +19,21 @@ OUTIFOR is not an e-commerce, order or stock system.
 (partial names, any order, Arabic and Latin spelling variants, phone numbers,
 `OUT-000125` references). Similar names are always listed with phone, reference
 and city; nothing opens automatically. The customer profile has Call,
-WhatsApp, Route (Google Maps), Copy phone and Copy reference. There is also a
-customer map with clusters and the user's own position, a notifications feed
-of directory changes, and offline search on the synced copy.
+WhatsApp, Route (Google Maps), Copy phone and Copy reference. The customer
+map searches too: typing on the map filters the pins to the matching
+customers and lists them under the field with reference, phone, city and
+straight-line distance; tapping a result flies to its pin and opens Call,
+Route and the profile. Results can be ordered nearest-first once the phone's
+position is known, and a customer with no coordinates is listed as such
+instead of being placed at a guessed point. Plus clusters, the user's own
+position, a notifications feed of directory changes, and offline search on
+the synced copy.
 
-**Administrators**: dashboard (statistics, recent customers, recent activity,
-quick actions). Add, edit, archive, restore and delete customers. Exact
+**Administrators**: dashboard (recent customers, recent activity, quick
+actions) and a separate **Statistics** tab in the bottom bar (customer,
+active, archived and employee counters, additions over 7 and 30 days, and a
+shortcut to the customers still missing a GPS point). Add, edit, archive,
+restore and delete customers. Exact
 location picker (pan or tap the map, address search, GPS, manual
 coordinates, preview before saving). Extra delivery addresses and private
 admin notes. Duplicate detection while typing and on save, plus a duplicate

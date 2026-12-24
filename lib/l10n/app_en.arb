@@ -673,5 +673,24 @@
   "languageSystemHint": "Follows the phone settings",
   "languageNote": "Customer names are always shown as they were entered.",
   "signOutTitle": "Sign out?",
-  "signOutBody": "The customer data saved on this phone will be erased."
+  "signOutBody": "The customer data saved on this phone will be erased.",
+  "navStats": "Stats",
+  "statsTitle": "Statistics",
+  "statsSubtitle": "Directory and team at a glance",
+  "statsCustomersSection": "Customers",
+  "statsTeamSection": "Team",
+  "mapSearchHint": "Search a customer on the map",
+  "mapFilterResults": "{count} match the search",
+  "@mapFilterResults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapNoLocation": "No GPS",
+  "mapNoLocationHint": "This customer has no coordinates yet. Open the profile to see the address.",
+  "mapShowOnMap": "Show on map",
+  "mapNearestFirst": "Nearest first",
+  "mapSearchNoResults": "No customer matches"
 }

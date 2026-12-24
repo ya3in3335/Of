@@ -2319,6 +2319,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The customer data saved on this phone will be erased.'**
   String get signOutBody;
+
+  /// No description provided for @navStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get navStats;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statsTitle;
+
+  /// No description provided for @statsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory and team at a glance'**
+  String get statsSubtitle;
+
+  /// No description provided for @statsCustomersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get statsCustomersSection;
+
+  /// No description provided for @statsTeamSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get statsTeamSection;
+
+  /// No description provided for @mapSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a customer on the map'**
+  String get mapSearchHint;
+
+  /// No description provided for @mapFilterResults.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} match the search'**
+  String mapFilterResults(int count);
+
+  /// No description provided for @mapNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS'**
+  String get mapNoLocation;
+
+  /// No description provided for @mapNoLocationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This customer has no coordinates yet. Open the profile to see the address.'**
+  String get mapNoLocationHint;
+
+  /// No description provided for @mapShowOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show on map'**
+  String get mapShowOnMap;
+
+  /// No description provided for @mapNearestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest first'**
+  String get mapNearestFirst;
+
+  /// No description provided for @mapSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer matches'**
+  String get mapSearchNoResults;
 }
 
 class _AppLocalizationsDelegate

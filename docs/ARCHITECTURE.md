@@ -47,7 +47,7 @@ lib/
   domain/                       CustomerSearchEngine (pure Dart, unit-tested), sync state
   features/
     auth/          splash, onboarding, login
-    dashboard/     admin dashboard, employee home (search-first)
+    dashboard/     admin dashboard, admin statistics, employee home (search-first)
     customers/     directory, search, profile, add/edit form, duplicate review
     maps/          map overview, location picker, mini map preview
     employees/     list, add, details (activate, reset password)
@@ -117,10 +117,11 @@ be disabled in Auth settings, see `docs/SETUP.md`).
 
 ```
 Splash ─► Onboarding (first launch) ─► Login ─► role shell
-Admin shell (bottom nav + FAB "New customer")
-  Dashboard │ Customers │ Employees │ Map │ Settings
+Admin shell (bottom nav + FAB "New customer" / "New employee")
+  Dashboard │ Stats │ Customers │ Employees │ Map │ Settings
+  (the FAB appears on Dashboard, Customers and Employees only)
 Employee shell
-  Search (home) │ Customers │ Map │ Profile
+  Search (home) │ Customers │ Map (searchable) │ Profile
 Pushed routes: customer/:id, customer/:id/edit, customer/new, customer/:id/location,
   duplicates, employees/new, employees/:id, settings/{account,profile,language,app,activity},
   notifications
@@ -151,4 +152,5 @@ overview · 11 Add customer · 12 Edit customer · 13 Employee directory ·
 14 Add employee · 15 Employee details · 16 Account settings (password) ·
 17 Profile settings · 18 Language · 19 Notifications (recent directory changes) ·
 20 Error / empty / offline states (shared components used everywhere) ·
-plus Duplicate review, Activity log, App settings (admin).
+plus Admin statistics (own tab), Duplicate review, Activity log,
+App settings (admin).

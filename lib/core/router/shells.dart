@@ -9,8 +9,17 @@ import '../l10n_ext.dart';
 import '../providers.dart';
 import 'app_router.dart';
 
-/// Admin navigation: Dashboard, Customers, Employees, Map, Settings, with a
-/// floating "New customer" button on the first two tabs.
+/// Admin tab order (0 Dashboard, 1 Stats, 2 Customers, 3 Employees, 4 Map,
+/// 5 Settings), so the shell and the router agree on the indices.
+abstract final class _AdminTab {
+  static const dashboard = 0;
+  static const customers = 2;
+  static const employees = 3;
+}
+
+/// Admin navigation: Dashboard, Stats, Customers, Employees, Map, Settings,
+/// with a floating "New customer" / "New employee" button on the tabs where
+/// creating something is the obvious next step.
 class AdminShell extends ConsumerWidget {
   const AdminShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -20,9 +29,10 @@ class AdminShell extends ConsumerWidget {
     final l10n = context.l10n;
     // The shell owns the floating button so it always sits above the glass
     // bar: "New customer" on Dashboard/Customers, "New employee" on Employees.
+    // Stats, Map and Settings get no button.
     final tab = shell.currentIndex;
-    final showFab = tab <= 2;
-    final employeesTab = tab == 2;
+    final employeesTab = tab == _AdminTab.employees;
+    final showFab = tab == _AdminTab.dashboard || tab == _AdminTab.customers || employeesTab;
     return Scaffold(
       // Content scrolls behind the frosted bar; screens read the bar height
       // from MediaQuery.padding.bottom.
@@ -61,6 +71,11 @@ class AdminShell extends ConsumerWidget {
             icon: Icons.space_dashboard_outlined,
             selectedIcon: Icons.space_dashboard_rounded,
             label: l10n.navDashboard,
+          ),
+          GlassNavItem(
+            icon: Icons.bar_chart_outlined,
+            selectedIcon: Icons.bar_chart_rounded,
+            label: l10n.navStats,
           ),
           GlassNavItem(
             icon: Icons.people_alt_outlined,

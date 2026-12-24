@@ -26,6 +26,7 @@ import 'package:outifor/features/customers/customer_profile_screen.dart';
 import 'package:outifor/features/customers/directory_screen.dart';
 import 'package:outifor/features/dashboard/admin_dashboard_screen.dart';
 import 'package:outifor/features/dashboard/employee_home_screen.dart';
+import 'package:outifor/features/dashboard/stats_screen.dart';
 import 'package:outifor/features/employees/employees_screen.dart';
 import 'package:outifor/features/settings/app_settings_controller.dart';
 import 'package:outifor/features/settings/settings_screen.dart';
@@ -308,6 +309,7 @@ void main() {
   testWidgets('customer form', (t) => shot(t, '09_customer_form', const CustomerFormScreen(), role: UserRole.admin));
   testWidgets('employees', (t) => shot(t, '10_employees', const EmployeesScreen(), role: UserRole.admin));
   testWidgets('settings', (t) => shot(t, '11_settings', const SettingsScreen(), role: UserRole.admin));
+  testWidgets('admin stats', (t) => shot(t, '16_admin_stats', const AdminStatsScreen(), role: UserRole.admin));
   Widget withBar(Widget body, List<GlassNavItem> items, int index, {Widget? fab}) => Builder(
     builder: (context) => Scaffold(
       extendBody: true,
@@ -319,6 +321,7 @@ void main() {
 
   const adminItems = [
     GlassNavItem(icon: Icons.space_dashboard_outlined, selectedIcon: Icons.space_dashboard_rounded, label: 'Accueil'),
+    GlassNavItem(icon: Icons.bar_chart_outlined, selectedIcon: Icons.bar_chart_rounded, label: 'Stats'),
     GlassNavItem(icon: Icons.people_alt_outlined, selectedIcon: Icons.people_alt_rounded, label: 'Clients'),
     GlassNavItem(icon: Icons.badge_outlined, selectedIcon: Icons.badge_rounded, label: 'Employés'),
     GlassNavItem(icon: Icons.map_outlined, selectedIcon: Icons.map_rounded, label: 'Carte'),
@@ -339,7 +342,7 @@ void main() {
       withBar(
         const DirectoryScreen(),
         adminItems,
-        1,
+        2,
         fab: FloatingActionButton.extended(
           onPressed: () {},
           icon: const Icon(Icons.person_add_alt_1_rounded),

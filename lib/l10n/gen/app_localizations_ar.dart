@@ -1259,4 +1259,42 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOutBody => 'سيتم مسح بيانات الزبائن المحفوظة على هذا الهاتف.';
+
+  @override
+  String get navStats => 'إحصائيات';
+
+  @override
+  String get statsTitle => 'الإحصائيات';
+
+  @override
+  String get statsSubtitle => 'نظرة سريعة على الدليل والفريق';
+
+  @override
+  String get statsCustomersSection => 'الزبائن';
+
+  @override
+  String get statsTeamSection => 'الفريق';
+
+  @override
+  String get mapSearchHint => 'ابحث عن زبون في الخريطة';
+
+  @override
+  String mapFilterResults(int count) {
+    return '$count مطابقة للبحث';
+  }
+
+  @override
+  String get mapNoLocation => 'بدون موقع';
+
+  @override
+  String get mapNoLocationHint => 'هذا الزبون ما عندوش إحداثيات. افتح ملفه باش تشوف العنوان.';
+
+  @override
+  String get mapShowOnMap => 'أظهر على الخريطة';
+
+  @override
+  String get mapNearestFirst => 'الأقرب أولاً';
+
+  @override
+  String get mapSearchNoResults => 'ما كاين حتى زبون مطابق';
 }

@@ -1262,4 +1262,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signOutBody =>
       'The customer data saved on this phone will be erased.';
+
+  @override
+  String get navStats => 'Stats';
+
+  @override
+  String get statsTitle => 'Statistics';
+
+  @override
+  String get statsSubtitle => 'Directory and team at a glance';
+
+  @override
+  String get statsCustomersSection => 'Customers';
+
+  @override
+  String get statsTeamSection => 'Team';
+
+  @override
+  String get mapSearchHint => 'Search a customer on the map';
+
+  @override
+  String mapFilterResults(int count) {
+    return '$count match the search';
+  }
+
+  @override
+  String get mapNoLocation => 'No GPS';
+
+  @override
+  String get mapNoLocationHint => 'This customer has no coordinates yet. Open the profile to see the address.';
+
+  @override
+  String get mapShowOnMap => 'Show on map';
+
+  @override
+  String get mapNearestFirst => 'Nearest first';
+
+  @override
+  String get mapSearchNoResults => 'No customer matches';
 }
