@@ -191,8 +191,10 @@ void main() {
       customersLast7d: 9,
       customersLast30d: 31,
       customersNoLocation: 14,
+      customersNoWhatsapp: 28,
       employeesTotal: 7,
       employeesActive: 6,
+      signupsPending: 2,
     );
     final logs = [
       ActivityLog(
