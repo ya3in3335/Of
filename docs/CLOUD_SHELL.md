@@ -9,32 +9,39 @@ for the project database. Write that password down — it is not recoverable.
 
 ---
 
+Cloud Shell asks for a Google Cloud project before it opens. Create one free
+at <https://console.cloud.google.com/projectcreate> — no card. A free Firebase
+project works too, because Firebase creates a Google Cloud project behind it.
+Either way the project is only there to open the shell; the app's backend
+stays Supabase.
+
 ## 1. The Supabase CLI
 
+Nothing to install: `npx` runs it and keeps it cached. Set it once as `$SB`
+and the rest of this page uses that.
+
 ```bash
-curl -fsSL https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz \
-  | tar -xz -C /tmp
-sudo mv /tmp/supabase /usr/local/bin/supabase
-supabase --version
+export SB="npx -y supabase@latest"
+$SB --version
 ```
 
 Sign in. It prints a code and a link: open the link, paste the code.
 
 ```bash
-supabase login
+$SB login
 ```
 
 ## 2. The project
 
 ```bash
-supabase orgs list          # copy the id of your organisation
+$SB orgs list          # copy the id of your organisation
 ```
 
 ```bash
 export ORG_ID='<the id from the line above>'
 export DB_PASSWORD='<a strong password you choose and keep>'
 
-supabase projects create outifor \
+$SB projects create outifor \
   --org-id "$ORG_ID" \
   --db-password "$DB_PASSWORD" \
   --region eu-central-1
@@ -45,7 +52,7 @@ supabase projects create outifor \
 Creating takes a couple of minutes. Then take the project reference:
 
 ```bash
-supabase projects list      # copy the REFERENCE ID of outifor
+$SB projects list      # copy the REFERENCE ID of outifor
 export PROJECT_REF='<the reference id>'
 ```
 
@@ -60,8 +67,8 @@ git checkout claude/outifor-customer-management-llj1um
 ## 4. The database
 
 ```bash
-supabase link --project-ref "$PROJECT_REF" --password "$DB_PASSWORD"
-supabase db push
+$SB link --project-ref "$PROJECT_REF" --password "$DB_PASSWORD"
+$SB db push
 ```
 
 That applies `supabase/migrations/*.sql` in order: tables, indexes, triggers,
@@ -71,7 +78,7 @@ sign-up approval gate.
 ## 5. The account-management function
 
 ```bash
-supabase functions deploy admin-users
+$SB functions deploy admin-users
 ```
 
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected by Supabase. Set
@@ -79,13 +86,13 @@ this one only if you change the login domain, and keep it equal to
 `LOGIN_DOMAIN` in the app:
 
 ```bash
-supabase secrets set OUTIFOR_LOGIN_DOMAIN=outifor.local
+$SB secrets set OUTIFOR_LOGIN_DOMAIN=outifor.local
 ```
 
 ## 6. The keys
 
 ```bash
-supabase projects api-keys --project-ref "$PROJECT_REF"
+$SB projects api-keys --project-ref "$PROJECT_REF"
 ```
 
 ```bash
@@ -186,15 +193,15 @@ flutter build apk --release --dart-define-from-file=env/prod.json
 ```bash
 psql "$DB_URL" -c "select count(*) from public.customers;"                      # 0
 psql "$DB_URL" -c "select count(*) from public.profiles where is_active;"       # 1
-supabase functions list --project-ref "$PROJECT_REF"                            # admin-users
+$SB functions list --project-ref "$PROJECT_REF"                            # admin-users
 ```
 
 Then open the app, sign in as `directeur`, and the Statistics tab should load.
 
 ## If something goes wrong
 
-* `supabase db push` refused — the password in `supabase link` is wrong. Run
-  `supabase link` again with the right one.
+* `$SB db push` refused — the password in `$SB link` is wrong. Run
+  `$SB link` again with the right one.
 * The curl call returned `User already registered` — the account exists. Delete
   it in **Authentication → Users** and run the call again.
 * `psql: command not found` — `sudo apt-get install -y postgresql-client`.
