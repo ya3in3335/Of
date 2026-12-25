@@ -234,7 +234,9 @@ void main() {
     testWidgets('explains a deactivated account after a forced sign-out', (tester) async {
       await pump(tester, const LoginScreen(), auth: FakeAuth(const AuthState.signedOut(AppErrorKind.accountDisabled)));
       expect(find.textContaining('deactivated'), findsOneWidget);
-      expect(find.textContaining('created by your administrator'), findsOneWidget);
+      // Sign-up is open, but it only puts a person in the approval queue.
+      expect(find.textContaining("needs an administrator's approval"), findsOneWidget);
+      expect(find.text('Create an account'), findsOneWidget);
     });
   });
 }
