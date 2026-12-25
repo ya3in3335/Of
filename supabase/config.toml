@@ -7,14 +7,26 @@ schemas = ["public"]
 max_rows = 1000
 
 [auth]
-# No public registration: accounts are created by an administrator only.
+# Anyone may sign up; the account sees nothing until an administrator approves
+# it (see migrations/20261225000005_signup_approval.sql).
 enable_signup = true
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
+# The app is the only client, so both point at its deep link. It must match
+# the intent-filter in android/app/src/main/AndroidManifest.xml.
+site_url = "dz.outifor://login-callback"
+additional_redirect_urls = ["dz.outifor://login-callback"]
 
 [auth.email]
-enable_signup = true
+enabled = true
 enable_confirmations = true
+
+# Set GOOGLE_CLIENT_ID and GOOGLE_SECRET in the shell, then `supabase config
+# push`. The values stay in the shell: this file only names them.
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_SECRET)"
 
 [functions.admin-users]
 verify_jwt = true

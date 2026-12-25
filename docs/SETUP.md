@@ -55,11 +55,20 @@ In **Google Cloud Console** (the project you already have):
    `https://<project-ref>.supabase.co/auth/v1/callback`
 3. Copy the **Client ID** and **Client secret**.
 
-In Supabase:
+In Supabase, either click through **Authentication → Providers → Google** and
+**URL Configuration → Redirect URLs**, or let `supabase/config.toml` do both
+from a shell:
 
-4. **Authentication → Providers → Google**: enable it, paste the two values.
-5. **Authentication → URL Configuration → Redirect URLs**: add
-   `dz.outifor://login-callback`.
+```bash
+export GOOGLE_CLIENT_ID='...apps.googleusercontent.com'
+export GOOGLE_SECRET='GOCSPX-...'
+supabase config push
+```
+
+That pushes the whole `[auth]` block — sign-up, email confirmation, the Google
+provider and the redirect URLs — and **overwrites** what the dashboard has, so
+make the file say what you want before running it. The two secrets stay in the
+shell; the file only names them.
 
 That is the whole setup — the app needs no Android OAuth client, because the
 browser finishes at Supabase and Supabase redirects to the deep link, which
