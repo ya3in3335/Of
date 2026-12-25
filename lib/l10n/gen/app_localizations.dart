@@ -529,7 +529,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginNoSignup.
   ///
   /// In en, this message translates to:
-  /// **'Accounts are created by your administrator.'**
+  /// **'Every new account needs an administrator\'s approval.'**
   String get loginNoSignup;
 
   /// No description provided for @errorOffline.
@@ -2397,6 +2397,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to sign in'**
   String get demoTapToSignIn;
+
+  /// No description provided for @statsGapsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing data'**
+  String get statsGapsSection;
+
+  /// No description provided for @statNoWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'No WhatsApp'**
+  String get statNoWhatsapp;
+
+  /// No description provided for @statNoGps.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS point'**
+  String get statNoGps;
+
+  /// No description provided for @statOfActive.
+  ///
+  /// In en, this message translates to:
+  /// **'of {count} active'**
+  String statOfActive(int count);
+
+  /// No description provided for @statAllHaveWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'All reachable'**
+  String get statAllHaveWhatsapp;
+
+  /// No description provided for @signupLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get signupLink;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get signupTitle;
+
+  /// No description provided for @signupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator reviews every request before the account can see anything.'**
+  String get signupSubtitle;
+
+  /// No description provided for @signupEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get signupEmail;
+
+  /// No description provided for @signupFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get signupFullName;
+
+  /// No description provided for @signupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get signupPassword;
+
+  /// No description provided for @signupConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get signupConfirm;
+
+  /// No description provided for @signupButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the request'**
+  String get signupButton;
+
+  /// No description provided for @signupHaveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get signupHaveAccount;
+
+  /// No description provided for @signupCheckEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox to confirm the address, then sign in.'**
+  String get signupCheckEmail;
+
+  /// No description provided for @validationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get validationEmail;
+
+  /// No description provided for @validationPasswordMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords are different'**
+  String get validationPasswordMatch;
+
+  /// No description provided for @validationPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get validationPasswordShort;
+
+  /// No description provided for @pendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get pendingTitle;
+
+  /// No description provided for @pendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account exists but sees nothing yet. An administrator has to approve it first.'**
+  String get pendingBody;
+
+  /// No description provided for @pendingAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the administrator'**
+  String get pendingAsk;
+
+  /// No description provided for @pendingRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get pendingRecheck;
+
+  /// No description provided for @pendingStillWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Still waiting.'**
+  String get pendingStillWaiting;
+
+  /// No description provided for @rejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request refused'**
+  String get rejectedTitle;
+
+  /// No description provided for @rejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'An administrator refused this account. Contact them if you think that is a mistake.'**
+  String get rejectedBody;
+
+  /// No description provided for @approvalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join requests'**
+  String get approvalsTitle;
+
+  /// No description provided for @approvalsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is waiting.'**
+  String get approvalsEmpty;
+
+  /// No description provided for @approvalsApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approvalsApprove;
+
+  /// No description provided for @approvalsReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get approvalsReject;
+
+  /// No description provided for @approvalsAsRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve as'**
+  String get approvalsAsRole;
+
+  /// No description provided for @approvalsApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Account approved'**
+  String get approvalsApproved;
+
+  /// No description provided for @approvalsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Request refused'**
+  String get approvalsRejected;
+
+  /// No description provided for @approvalsConfirmReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse this request? The account stays shut out.'**
+  String get approvalsConfirmReject;
+
+  /// No description provided for @statPendingSignups.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get statPendingSignups;
+
+  /// No description provided for @statNobodyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody waiting'**
+  String get statNobodyWaiting;
+
+  /// No description provided for @logSignupApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'approved the account of {name}'**
+  String logSignupApproved(String name);
+
+  /// No description provided for @logSignupRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'refused the request of {name}'**
+  String logSignupRejected(String name);
 }
 
 class _AppLocalizationsDelegate

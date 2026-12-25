@@ -229,7 +229,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginButton => 'تسجيل الدخول';
 
   @override
-  String get loginNoSignup => 'يتم إنشاء الحسابات من طرف المسؤول.';
+  String get loginNoSignup => 'كل حساب جديد يحتاج موافقة المسؤول.';
 
   @override
   String get errorOffline =>
@@ -1300,4 +1300,121 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoTapToSignIn => 'اضغط للدخول مباشرة';
+
+  @override
+  String get statsGapsSection => 'النواقص';
+
+  @override
+  String get statNoWhatsapp => 'بدون واتساب';
+
+  @override
+  String get statNoGps => 'بدون موقع GPS';
+
+  @override
+  String statOfActive(int count) {
+    return 'من $count نشط';
+  }
+
+  @override
+  String get statAllHaveWhatsapp => 'كلهم موصولين';
+
+  @override
+  String get signupLink => 'إنشاء حساب';
+
+  @override
+  String get signupTitle => 'إنشاء حساب';
+
+  @override
+  String get signupSubtitle => 'المسؤول يراجع كل طلب قبل ما يشوف الحساب أي حاجة.';
+
+  @override
+  String get signupEmail => 'البريد الإلكتروني';
+
+  @override
+  String get signupFullName => 'الاسم الكامل';
+
+  @override
+  String get signupPassword => 'كلمة المرور';
+
+  @override
+  String get signupConfirm => 'تأكيد كلمة المرور';
+
+  @override
+  String get signupButton => 'إرسال الطلب';
+
+  @override
+  String get signupHaveAccount => 'عندي حساب';
+
+  @override
+  String get signupCheckEmail => 'أكّد العنوان من بريدك، ومن بعد سجّل الدخول.';
+
+  @override
+  String get validationEmail => 'أدخل بريدًا إلكترونيًا صحيحًا';
+
+  @override
+  String get validationPasswordMatch => 'كلمتا المرور ماشي كيف كيف';
+
+  @override
+  String get validationPasswordShort => '8 رموز على الأقل';
+
+  @override
+  String get pendingTitle => 'في انتظار الموافقة';
+
+  @override
+  String get pendingBody => 'حسابك موجود بصح ما يشوف والو. لازم المسؤول يوافق عليه الأول.';
+
+  @override
+  String get pendingAsk => 'اتصل بالمسؤول';
+
+  @override
+  String get pendingRecheck => 'تحقّق مرة أخرى';
+
+  @override
+  String get pendingStillWaiting => 'باقي في الانتظار.';
+
+  @override
+  String get rejectedTitle => 'الطلب مرفوض';
+
+  @override
+  String get rejectedBody => 'المسؤول رفض هذا الحساب. اتصل بيه إذا تشوف بلي كاين غلط.';
+
+  @override
+  String get approvalsTitle => 'طلبات الانضمام';
+
+  @override
+  String get approvalsEmpty => 'ما كاين حتى واحد ينتظر.';
+
+  @override
+  String get approvalsApprove => 'موافقة';
+
+  @override
+  String get approvalsReject => 'رفض';
+
+  @override
+  String get approvalsAsRole => 'الموافقة كـ';
+
+  @override
+  String get approvalsApproved => 'تمت الموافقة على الحساب';
+
+  @override
+  String get approvalsRejected => 'تم رفض الطلب';
+
+  @override
+  String get approvalsConfirmReject => 'ترفض هذا الطلب؟ الحساب يبقى مسدود.';
+
+  @override
+  String get statPendingSignups => 'ينتظرون';
+
+  @override
+  String get statNobodyWaiting => 'ما كاين حتى واحد';
+
+  @override
+  String logSignupApproved(String name) {
+    return 'وافق على حساب $name';
+  }
+
+  @override
+  String logSignupRejected(String name) {
+    return 'رفض طلب $name';
+  }
 }

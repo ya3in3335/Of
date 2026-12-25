@@ -54,6 +54,23 @@ class EmployeeRepository {
     'role': role.name,
   });
 
+  /// Accounts waiting for an administrator to review them.
+  Future<List<Profile>> pendingSignups() => _guard(() async {
+    final rows = await _client.rpc('admin_pending_signups') as List;
+    return rows.map((r) => Profile.fromJson(Map<String, dynamic>.from(r as Map))).toList();
+  });
+
+  /// Approve with a role, or refuse for good. The account stays inactive
+  /// either way until this returns.
+  Future<Profile> reviewSignup(String id, {required bool approve, UserRole role = UserRole.employee}) =>
+      _guard(() async {
+        final rows = await _client.rpc(
+          'admin_review_signup',
+          params: {'p_user': id, 'p_approve': approve, 'p_role': role.name},
+        ) as List;
+        return Profile.fromJson(Map<String, dynamic>.from(rows.first as Map));
+      });
+
   Future<Profile> setActive(String id, bool active) =>
       _invoke({'action': 'set_active', 'user_id': id, 'active': active});
 

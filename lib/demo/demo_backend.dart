@@ -82,14 +82,23 @@ class DemoBackend {
     );
   }
 
-  Profile _addProfile(String username, String name, UserRole role, String password, {DateTime? lastLogin}) {
+  Profile _addProfile(
+    String username,
+    String name,
+    UserRole role,
+    String password, {
+    DateTime? lastLogin,
+    ApprovalStatus approval = ApprovalStatus.approved,
+    DateTime? createdAt,
+  }) {
     final p = Profile(
       id: _newId('u'),
       fullName: name,
       username: username,
       role: role,
-      isActive: true,
-      createdAt: DateTime.now().toUtc().subtract(const Duration(days: 40)),
+      isActive: approval == ApprovalStatus.approved,
+      approvalStatus: approval,
+      createdAt: createdAt ?? DateTime.now().toUtc().subtract(const Duration(days: 40)),
       lastLoginAt: lastLogin,
     );
     profiles[p.id] = p;
@@ -149,6 +158,14 @@ class DemoBackend {
       UserRole.employee,
       'demo1234',
       lastLogin: DateTime.now().toUtc().subtract(const Duration(minutes: 30)),
+    );
+    _addProfile(
+      'karim.b',
+      'Karim B. (démo)',
+      UserRole.employee,
+      'demo1234',
+      approval: ApprovalStatus.pending,
+      createdAt: DateTime.now().toUtc().subtract(const Duration(hours: 5)),
     );
     final inactive = _addProfile('ancien', 'Ancien employé (démo)', UserRole.employee, 'demo1234');
     profiles[inactive.id] = Profile(
@@ -370,9 +387,43 @@ class DemoAuthRepository implements AuthRepository {
       username: p.username,
       role: p.role,
       isActive: p.isActive,
+      approvalStatus: p.approvalStatus,
       phone: p.phone,
       createdAt: p.createdAt,
       lastLoginAt: DateTime.now().toUtc(),
+    );
+  }
+
+  @override
+  Future<void> signUp({required String email, required String password, required String fullName}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final username = email.trim().toLowerCase().split('@').first;
+    if (b._passwords.containsKey(username)) throw const AppException(AppErrorKind.usernameTaken);
+    final p = b._addProfile(
+      username,
+      fullName.trim().isEmpty ? username : fullName.trim(),
+      UserRole.employee,
+      password,
+      approval: ApprovalStatus.pending,
+      createdAt: DateTime.now().toUtc(),
+    );
+    // Signed in to the demo, but with nothing to see: exactly what the server
+    // does with a real sign-up.
+    b.currentUserId = p.id;
+  }
+
+  @override
+  Future<AccountStatus?> myAccountStatus() async {
+    final p = b.me;
+    if (p == null) return null;
+    return AccountStatus(
+      approvalStatus: p.approvalStatus,
+      isActive: p.isActive,
+      fullName: p.fullName,
+      username: p.username,
+      role: p.role,
+      createdAt: p.createdAt,
+      adminContactEmail: 'directeur@outifor.local',
     );
   }
 
@@ -403,6 +454,7 @@ class DemoAuthRepository implements AuthRepository {
       username: p.username,
       role: p.role,
       isActive: p.isActive,
+      approvalStatus: p.approvalStatus,
       phone: TextNormalizer.normalizePhone(phone),
       createdAt: p.createdAt,
       lastLoginAt: p.lastLoginAt,
@@ -663,6 +715,36 @@ class DemoEmployeeRepository implements EmployeeRepository {
   }
 
   @override
+  Future<List<Profile>> pendingSignups() async {
+    b._requireAdmin();
+    final waiting = b.profiles.values.where((p) => p.isPending).toList()
+      ..sort((a, x) => a.createdAt.compareTo(x.createdAt));
+    return waiting;
+  }
+
+  @override
+  Future<Profile> reviewSignup(String id, {required bool approve, UserRole role = UserRole.employee}) async {
+    b._requireAdmin();
+    final p = b.profiles[id];
+    if (p == null || !p.isPending) throw const AppException(AppErrorKind.notFound);
+    if (id == b.currentUserId) throw const AppException(AppErrorKind.forbidden);
+    final reviewed = Profile(
+      id: p.id,
+      fullName: p.fullName,
+      username: p.username,
+      role: approve ? role : p.role,
+      isActive: approve,
+      approvalStatus: approve ? ApprovalStatus.approved : ApprovalStatus.rejected,
+      phone: p.phone,
+      createdAt: p.createdAt,
+      lastLoginAt: p.lastLoginAt,
+    );
+    b.profiles[id] = reviewed;
+    b._log(approve ? 'signup_approved' : 'signup_rejected', targetId: id);
+    return reviewed;
+  }
+
+  @override
   Future<Profile> resetPassword(String id, String password) async {
     b._requireAdmin();
     final p = await get(id);
@@ -709,8 +791,10 @@ class DemoActivityRepository implements ActivityRepository {
       customersLast7d: c.where((x) => now.difference(x.createdAt).inDays < 7).length,
       customersLast30d: c.where((x) => now.difference(x.createdAt).inDays < 30).length,
       customersNoLocation: c.where((x) => !x.isArchived && !x.hasLocation).length,
+      customersNoWhatsapp: c.where((x) => !x.isArchived && (x.whatsappPhone ?? '').isEmpty).length,
       employeesTotal: emps.length,
       employeesActive: emps.where((p) => p.isActive).length,
+      signupsPending: b.profiles.values.where((p) => p.isPending).length,
     );
   }
 }

@@ -122,6 +122,29 @@ void main() {
       expect(go('/home', const AuthState.initializing()), Routes.splash);
     });
 
+    test('a signed-out visitor may stand at the sign-up door', () {
+      expect(go(Routes.signup, const AuthState.signedOut()), isNull);
+      expect(go(Routes.login, const AuthState.signedOut()), isNull);
+      expect(go('/dashboard', const AuthState.signedOut()), Routes.login);
+    });
+
+    test('an account waiting for approval sees nothing but the waiting screen', () {
+      final waiting = AuthState.awaitingApproval(
+        AccountStatus(
+          approvalStatus: ApprovalStatus.pending,
+          isActive: false,
+          fullName: 'Karim B.',
+          username: 'karim.b',
+          role: UserRole.employee,
+          createdAt: DateTime.utc(2026, 12, 25),
+        ),
+      );
+      expect(go(Routes.pending, waiting), isNull);
+      for (final loc in ['/home', '/dashboard', '/customers', '/map', '/login', '/signup', '/me']) {
+        expect(go(loc, waiting), Routes.pending, reason: loc);
+      }
+    });
+
     test('employees cannot open admin screens', () {
       for (final loc in [
         '/dashboard',

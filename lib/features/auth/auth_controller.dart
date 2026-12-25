@@ -10,18 +10,32 @@ import '../../core/preferences.dart';
 import '../../core/providers.dart';
 import '../../data/models/profile.dart';
 
-enum AuthPhase { initializing, signedOut, signedIn }
+enum AuthPhase {
+  initializing,
+  signedOut,
+
+  /// Signed in to Auth, but the account is still at the door: either waiting
+  /// for an administrator to review the sign-up, or refused. It can read
+  /// nothing but its own status.
+  awaitingApproval,
+  signedIn,
+}
 
 class AuthState {
-  const AuthState._(this.phase, {this.profile, this.signOutReason, this.verified = true});
+  const AuthState._(this.phase, {this.profile, this.account, this.signOutReason, this.verified = true});
 
   const AuthState.initializing() : this._(AuthPhase.initializing);
   const AuthState.signedOut([AppErrorKind? reason]) : this._(AuthPhase.signedOut, signOutReason: reason);
+  const AuthState.awaitingApproval(AccountStatus account)
+    : this._(AuthPhase.awaitingApproval, account: account);
   const AuthState.signedIn(Profile profile, {bool verified = true})
     : this._(AuthPhase.signedIn, profile: profile, verified: verified);
 
   final AuthPhase phase;
   final Profile? profile;
+
+  /// Set only while the account waits at the door.
+  final AccountStatus? account;
 
   /// Why the user was signed out without asking (session expired, account disabled).
   final AppErrorKind? signOutReason;
@@ -65,7 +79,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       final profile = await ref.read(authRepositoryProvider).fetchActiveProfile();
       if (profile == null) {
-        await _forceSignOut(AppErrorKind.accountDisabled);
+        await _handleNoProfile();
         return;
       }
       await _setSignedIn(profile);
@@ -137,6 +151,12 @@ class AuthController extends Notifier<AuthState> {
       rethrow;
     }
     if (profile == null) {
+      // No active profile: either still waiting for approval, or switched off.
+      final status = await _accountStatus();
+      if (status != null && !status.canEnter) {
+        state = AuthState.awaitingApproval(status);
+        return;
+      }
       await repo.signOut();
       throw const AppException(AppErrorKind.accountDisabled);
     }
@@ -150,7 +170,7 @@ class AuthController extends Notifier<AuthState> {
     try {
       final profile = await ref.read(authRepositoryProvider).fetchActiveProfile();
       if (profile == null) {
-        await _forceSignOut(AppErrorKind.accountDisabled);
+        await _handleNoProfile();
       } else {
         await ref.read(sessionMemoryProvider).saveProfile(profile);
         state = AuthState.signedIn(profile);
@@ -171,6 +191,59 @@ class AuthController extends Notifier<AuthState> {
       state = AuthState.signedIn(profile, verified: state.verified);
       unawaited(ref.read(sessionMemoryProvider).saveProfile(profile));
     }
+  }
+
+  /// Creates an account with the person's own email and parks it at the door.
+  /// The server decides what it can see, which until approval is nothing.
+  Future<void> signUp({required String email, required String password, required String fullName}) async {
+    final repo = ref.read(authRepositoryProvider);
+    await repo.signUp(email: email, password: password, fullName: fullName);
+    if (repo.currentSession == null) {
+      // The project asks for email confirmation: there is no session yet.
+      state = const AuthState.signedOut();
+      return;
+    }
+    final status = await _accountStatus();
+    if (status != null && !status.canEnter) {
+      state = AuthState.awaitingApproval(status);
+      return;
+    }
+    await refreshProfile();
+  }
+
+  /// Re-asks the server where the account stands, for the waiting screen.
+  Future<void> recheckApproval() async {
+    if (state.phase != AuthPhase.awaitingApproval) return;
+    final status = await _accountStatus();
+    if (status == null) return;
+    if (status.canEnter) {
+      final profile = await ref.read(authRepositoryProvider).fetchActiveProfile();
+      if (profile != null) {
+        await _setSignedIn(profile);
+        return;
+      }
+    }
+    state = AuthState.awaitingApproval(status);
+  }
+
+  Future<AccountStatus?> _accountStatus() async {
+    try {
+      return await ref.read(authRepositoryProvider).myAccountStatus();
+    } on AppException {
+      return null;
+    }
+  }
+
+  /// current_profile returned nothing. That is a pending or refused sign-up if
+  /// the server says so, and a deactivated account otherwise.
+  Future<void> _handleNoProfile() async {
+    final status = await _accountStatus();
+    if (status != null && !status.canEnter && status.approvalStatus != ApprovalStatus.approved) {
+      _removeProfileChannel();
+      state = AuthState.awaitingApproval(status);
+      return;
+    }
+    await _forceSignOut(AppErrorKind.accountDisabled);
   }
 
   Future<void> signOut() async {

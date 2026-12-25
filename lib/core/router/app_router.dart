@@ -6,6 +6,8 @@ import '../../core/preferences.dart';
 import '../../features/auth/auth_controller.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/auth/onboarding_screen.dart';
+import '../../features/auth/pending_approval_screen.dart';
+import '../../features/auth/signup_screen.dart';
 import '../../features/auth/splash_screen.dart';
 import '../../features/customers/customer_form_screen.dart';
 import '../../features/customers/customer_profile_screen.dart';
@@ -33,6 +35,8 @@ abstract final class Routes {
   static const splash = '/splash';
   static const onboarding = '/onboarding';
   static const login = '/login';
+  static const signup = '/signup';
+  static const pending = '/pending';
 
   // Admin shell
   static const dashboard = '/dashboard';
@@ -93,7 +97,7 @@ String? resolveRedirect({
   bool splashDone = true,
 }) {
   final atSplash = location == Routes.splash;
-  final atPublic = location == Routes.login || location == Routes.onboarding;
+  final atPublic = location == Routes.login || location == Routes.onboarding || location == Routes.signup;
 
   // The intro animation always plays to the end once per launch.
   if (!splashDone) return atSplash ? null : Routes.splash;
@@ -103,7 +107,13 @@ String? resolveRedirect({
       return atSplash ? null : Routes.splash;
     case AuthPhase.signedOut:
       if (!onboardingDone) return location == Routes.onboarding ? null : Routes.onboarding;
+      // Sign-up is the one other door a signed-out person may stand at.
+      if (location == Routes.signup) return null;
       return location == Routes.login ? null : Routes.login;
+    case AuthPhase.awaitingApproval:
+      // Signed in to Auth but approved by nobody: the waiting screen is the
+      // only screen, and the server would refuse everything else anyway.
+      return location == Routes.pending ? null : Routes.pending;
     case AuthPhase.signedIn:
       final admin = auth.isAdmin;
       final home = admin ? Routes.dashboard : Routes.home;
@@ -150,6 +160,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.onboarding, builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: Routes.signup, builder: (_, _) => const SignUpScreen()),
+      GoRoute(path: Routes.pending, builder: (_, _) => const PendingApprovalScreen()),
 
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AdminShell(shell: shell),

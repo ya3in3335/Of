@@ -51,8 +51,10 @@ class DashboardStats {
     required this.customersLast7d,
     required this.customersLast30d,
     required this.customersNoLocation,
+    required this.customersNoWhatsapp,
     required this.employeesTotal,
     required this.employeesActive,
+    required this.signupsPending,
   });
 
   final int customersTotal;
@@ -61,8 +63,10 @@ class DashboardStats {
   final int customersLast7d;
   final int customersLast30d;
   final int customersNoLocation;
+  final int customersNoWhatsapp;
   final int employeesTotal;
   final int employeesActive;
+  final int signupsPending;
 
   factory DashboardStats.fromJson(Map<String, dynamic> json) {
     int v(String k) => (json[k] as num?)?.toInt() ?? 0;
@@ -73,8 +77,10 @@ class DashboardStats {
       customersLast7d: v('customers_last_7d'),
       customersLast30d: v('customers_last_30d'),
       customersNoLocation: v('customers_no_location'),
+      customersNoWhatsapp: v('customers_no_whatsapp'),
       employeesTotal: v('employees_total'),
       employeesActive: v('employees_active'),
+      signupsPending: v('signups_pending'),
     );
   }
 }

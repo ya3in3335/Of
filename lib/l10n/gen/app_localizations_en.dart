@@ -229,7 +229,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginButton => 'Sign in';
 
   @override
-  String get loginNoSignup => 'Accounts are created by your administrator.';
+  String get loginNoSignup => 'Every new account needs an administrator\'s approval.';
 
   @override
   String get errorOffline =>
@@ -1303,4 +1303,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoTapToSignIn => 'Tap to sign in';
+
+  @override
+  String get statsGapsSection => 'Missing data';
+
+  @override
+  String get statNoWhatsapp => 'No WhatsApp';
+
+  @override
+  String get statNoGps => 'No GPS point';
+
+  @override
+  String statOfActive(int count) {
+    return 'of $count active';
+  }
+
+  @override
+  String get statAllHaveWhatsapp => 'All reachable';
+
+  @override
+  String get signupLink => 'Create an account';
+
+  @override
+  String get signupTitle => 'Create an account';
+
+  @override
+  String get signupSubtitle => 'An administrator reviews every request before the account can see anything.';
+
+  @override
+  String get signupEmail => 'Email';
+
+  @override
+  String get signupFullName => 'Full name';
+
+  @override
+  String get signupPassword => 'Password';
+
+  @override
+  String get signupConfirm => 'Confirm password';
+
+  @override
+  String get signupButton => 'Send the request';
+
+  @override
+  String get signupHaveAccount => 'I already have an account';
+
+  @override
+  String get signupCheckEmail => 'Check your inbox to confirm the address, then sign in.';
+
+  @override
+  String get validationEmail => 'Enter a valid email address';
+
+  @override
+  String get validationPasswordMatch => 'The two passwords are different';
+
+  @override
+  String get validationPasswordShort => 'At least 8 characters';
+
+  @override
+  String get pendingTitle => 'Waiting for approval';
+
+  @override
+  String get pendingBody => 'Your account exists but sees nothing yet. An administrator has to approve it first.';
+
+  @override
+  String get pendingAsk => 'Ask the administrator';
+
+  @override
+  String get pendingRecheck => 'Check again';
+
+  @override
+  String get pendingStillWaiting => 'Still waiting.';
+
+  @override
+  String get rejectedTitle => 'Request refused';
+
+  @override
+  String get rejectedBody => 'An administrator refused this account. Contact them if you think that is a mistake.';
+
+  @override
+  String get approvalsTitle => 'Join requests';
+
+  @override
+  String get approvalsEmpty => 'Nobody is waiting.';
+
+  @override
+  String get approvalsApprove => 'Approve';
+
+  @override
+  String get approvalsReject => 'Refuse';
+
+  @override
+  String get approvalsAsRole => 'Approve as';
+
+  @override
+  String get approvalsApproved => 'Account approved';
+
+  @override
+  String get approvalsRejected => 'Request refused';
+
+  @override
+  String get approvalsConfirmReject => 'Refuse this request? The account stays shut out.';
+
+  @override
+  String get statPendingSignups => 'Waiting';
+
+  @override
+  String get statNobodyWaiting => 'Nobody waiting';
+
+  @override
+  String logSignupApproved(String name) {
+    return 'approved the account of $name';
+  }
+
+  @override
+  String logSignupRejected(String name) {
+    return 'refused the request of $name';
+  }
 }

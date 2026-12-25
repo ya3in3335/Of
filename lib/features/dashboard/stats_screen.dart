@@ -79,6 +79,14 @@ class AdminStatsScreen extends ConsumerWidget {
                     Text(l10n.statsCustomersSection, style: text.titleMedium),
                     const SizedBox(height: Space.sm),
                     StatsGrid(stats: s),
+                    const SizedBox(height: Space.lg),
+                    Text(l10n.statsGapsSection, style: text.titleMedium),
+                    const SizedBox(height: Space.sm),
+                    GapsGrid(stats: s),
+                    const SizedBox(height: Space.lg),
+                    Text(l10n.statsTeamSection, style: text.titleMedium),
+                    const SizedBox(height: Space.sm),
+                    PendingSignupsCard(pending: s.signupsPending),
                     if (s.customersNoLocation > 0) ...[
                       const SizedBox(height: Space.md),
                       SectionCard(
@@ -155,15 +163,85 @@ class StatsGrid extends StatelessWidget {
                 color: const Color(0xFF0E8C9B),
                 value: stats.customersLast30d,
                 label: l10n.statAdded30Days,
-                footer: stats.customersNoLocation > 0
-                    ? l10n.statMissingLocation(stats.customersNoLocation)
-                    : l10n.statAllLocated,
-                footerWarning: stats.customersNoLocation > 0,
+                footer: l10n.statAddedThisWeek(stats.customersLast7d),
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// What is missing on the active customers: the GPS point the map needs, and
+/// the WhatsApp number the WhatsApp button needs. The phone itself is never
+/// missing: the database refuses a customer without one.
+class GapsGrid extends StatelessWidget {
+  const GapsGrid({super.key, required this.stats});
+  final DashboardStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final active = stats.customersActive;
+    return Row(
+      children: [
+        Expanded(
+          child: _StatCard(
+            icon: Icons.location_off_rounded,
+            color: AppColors.warning,
+            value: stats.customersNoLocation,
+            label: l10n.statNoGps,
+            footer: stats.customersNoLocation > 0 ? l10n.statOfActive(active) : l10n.statAllLocated,
+            footerWarning: stats.customersNoLocation > 0,
+          ),
+        ),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: _StatCard(
+            icon: Icons.chat_bubble_outline_rounded,
+            color: const Color(0xFF25D366),
+            value: stats.customersNoWhatsapp,
+            label: l10n.statNoWhatsapp,
+            footer: stats.customersNoWhatsapp > 0 ? l10n.statOfActive(active) : l10n.statAllHaveWhatsapp,
+            footerWarning: stats.customersNoWhatsapp > 0,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// People who signed up with their own email and are waiting to be let in.
+/// Tapping goes to the employees tab, where the queue is.
+class PendingSignupsCard extends StatelessWidget {
+  const PendingSignupsCard({super.key, required this.pending});
+  final int pending;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    if (pending == 0) {
+      return SectionCard(
+        child: Row(
+          children: [
+            const Icon(Icons.how_to_reg_outlined, color: AppColors.textTertiary),
+            const SizedBox(width: Space.sm),
+            Expanded(child: Text(l10n.statNobodyWaiting, style: text.bodyMedium)),
+          ],
+        ),
+      );
+    }
+    return SectionCard(
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.how_to_reg_rounded, color: AppColors.warning),
+        title: Text('${l10n.statPendingSignups}: $pending', style: text.bodyMedium),
+        subtitle: Text(l10n.approvalsTitle, style: text.bodySmall),
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => context.go(Routes.employees),
+      ),
     );
   }
 }

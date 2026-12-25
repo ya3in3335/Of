@@ -30,6 +30,32 @@ class AuthRepository {
     }
   }
 
+  /// Creates an account with the person's own email. It is born pending: the
+  /// database refuses it every row until an administrator approves it, so
+  /// nothing here hands out access.
+  Future<void> signUp({required String email, required String password, required String fullName}) async {
+    try {
+      await _auth.signUp(
+        email: email.trim().toLowerCase(),
+        password: password,
+        data: {'full_name': fullName.trim()},
+      );
+    } catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
+  /// The caller's own approval state. The only call a pending account can make.
+  Future<AccountStatus?> myAccountStatus() async {
+    try {
+      final json = await _client.rpc('my_account_status');
+      if (json == null) return null;
+      return AccountStatus.fromJson(Map<String, dynamic>.from(json as Map));
+    } catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await _auth.signOut(scope: SignOutScope.local);

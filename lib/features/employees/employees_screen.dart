@@ -13,6 +13,7 @@ import '../../data/models/profile.dart';
 import '../../shared/widgets/common.dart';
 import '../../shared/widgets/states.dart';
 import '../../shared/widgets/glass_nav_bar.dart';
+import 'pending_signups.dart';
 
 final employeesProvider = FutureProvider.autoDispose<List<Profile>>(
   (ref) => ref.read(employeeRepositoryProvider).list(),
@@ -45,6 +46,7 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
       appBar: AppBar(title: Text(l10n.navEmployees)),
       body: Column(
         children: [
+          const PendingSignupsSection(),
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.page, Space.xs, Space.page, Space.sm),
             child: SearchField(
@@ -95,7 +97,10 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                   );
                 }
                 return RefreshIndicator(
-                  onRefresh: () async => ref.invalidate(employeesProvider),
+                  onRefresh: () async {
+                    ref.invalidate(employeesProvider);
+                    ref.invalidate(pendingSignupsProvider);
+                  },
                   child: ListView.separated(
                     padding: EdgeInsets.fromLTRB(Space.page, Space.xs, Space.page, navBarClearance(context, fab: true)),
                     itemCount: filtered.length,

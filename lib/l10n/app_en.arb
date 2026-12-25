@@ -78,7 +78,7 @@
   "loginUsername": "Username",
   "loginPassword": "Password",
   "loginButton": "Sign in",
-  "loginNoSignup": "Accounts are created by your administrator.",
+  "loginNoSignup": "Every new account needs an administrator's approval.",
   "errorOffline": "No internet connection. Check your network and try again.",
   "errorOfflineSave": "You are offline. Nothing was saved — try again when the connection is back.",
   "errorTimeout": "The server took too long to answer. Try again.",
@@ -693,5 +693,63 @@
   "mapShowOnMap": "Show on map",
   "mapNearestFirst": "Nearest first",
   "mapSearchNoResults": "No customer matches",
-  "demoTapToSignIn": "Tap to sign in"
+  "demoTapToSignIn": "Tap to sign in",
+  "statsGapsSection": "Missing data",
+  "statNoWhatsapp": "No WhatsApp",
+  "statNoGps": "No GPS point",
+  "statOfActive": "of {count} active",
+  "@statOfActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statAllHaveWhatsapp": "All reachable",
+  "signupLink": "Create an account",
+  "signupTitle": "Create an account",
+  "signupSubtitle": "An administrator reviews every request before the account can see anything.",
+  "signupEmail": "Email",
+  "signupFullName": "Full name",
+  "signupPassword": "Password",
+  "signupConfirm": "Confirm password",
+  "signupButton": "Send the request",
+  "signupHaveAccount": "I already have an account",
+  "signupCheckEmail": "Check your inbox to confirm the address, then sign in.",
+  "validationEmail": "Enter a valid email address",
+  "validationPasswordMatch": "The two passwords are different",
+  "validationPasswordShort": "At least 8 characters",
+  "pendingTitle": "Waiting for approval",
+  "pendingBody": "Your account exists but sees nothing yet. An administrator has to approve it first.",
+  "pendingAsk": "Ask the administrator",
+  "pendingRecheck": "Check again",
+  "pendingStillWaiting": "Still waiting.",
+  "rejectedTitle": "Request refused",
+  "rejectedBody": "An administrator refused this account. Contact them if you think that is a mistake.",
+  "approvalsTitle": "Join requests",
+  "approvalsEmpty": "Nobody is waiting.",
+  "approvalsApprove": "Approve",
+  "approvalsReject": "Refuse",
+  "approvalsAsRole": "Approve as",
+  "approvalsApproved": "Account approved",
+  "approvalsRejected": "Request refused",
+  "approvalsConfirmReject": "Refuse this request? The account stays shut out.",
+  "statPendingSignups": "Waiting",
+  "statNobodyWaiting": "Nobody waiting",
+  "logSignupApproved": "approved the account of {name}",
+  "@logSignupApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "logSignupRejected": "refused the request of {name}",
+  "@logSignupRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1314,4 +1314,121 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get demoTapToSignIn => 'Touchez pour entrer';
+
+  @override
+  String get statsGapsSection => 'Données manquantes';
+
+  @override
+  String get statNoWhatsapp => 'Sans WhatsApp';
+
+  @override
+  String get statNoGps => 'Sans point GPS';
+
+  @override
+  String statOfActive(int count) {
+    return 'sur $count actifs';
+  }
+
+  @override
+  String get statAllHaveWhatsapp => 'Tous joignables';
+
+  @override
+  String get signupLink => 'Créer un compte';
+
+  @override
+  String get signupTitle => 'Créer un compte';
+
+  @override
+  String get signupSubtitle => 'Un administrateur examine chaque demande avant que le compte puisse voir quoi que ce soit.';
+
+  @override
+  String get signupEmail => 'E-mail';
+
+  @override
+  String get signupFullName => 'Nom complet';
+
+  @override
+  String get signupPassword => 'Mot de passe';
+
+  @override
+  String get signupConfirm => 'Confirmer le mot de passe';
+
+  @override
+  String get signupButton => 'Envoyer la demande';
+
+  @override
+  String get signupHaveAccount => 'J’ai déjà un compte';
+
+  @override
+  String get signupCheckEmail => 'Confirmez l’adresse depuis votre boîte mail, puis connectez-vous.';
+
+  @override
+  String get validationEmail => 'Saisissez une adresse e-mail valide';
+
+  @override
+  String get validationPasswordMatch => 'Les deux mots de passe diffèrent';
+
+  @override
+  String get validationPasswordShort => '8 caractères au minimum';
+
+  @override
+  String get pendingTitle => 'En attente d’approbation';
+
+  @override
+  String get pendingBody => 'Votre compte existe mais ne voit encore rien. Un administrateur doit d’abord l’approuver.';
+
+  @override
+  String get pendingAsk => 'Contacter l’administrateur';
+
+  @override
+  String get pendingRecheck => 'Vérifier à nouveau';
+
+  @override
+  String get pendingStillWaiting => 'Toujours en attente.';
+
+  @override
+  String get rejectedTitle => 'Demande refusée';
+
+  @override
+  String get rejectedBody => 'Un administrateur a refusé ce compte. Contactez-le si vous pensez qu’il s’agit d’une erreur.';
+
+  @override
+  String get approvalsTitle => 'Demandes d’accès';
+
+  @override
+  String get approvalsEmpty => 'Personne n’attend.';
+
+  @override
+  String get approvalsApprove => 'Approuver';
+
+  @override
+  String get approvalsReject => 'Refuser';
+
+  @override
+  String get approvalsAsRole => 'Approuver comme';
+
+  @override
+  String get approvalsApproved => 'Compte approuvé';
+
+  @override
+  String get approvalsRejected => 'Demande refusée';
+
+  @override
+  String get approvalsConfirmReject => 'Refuser cette demande ? Le compte reste bloqué.';
+
+  @override
+  String get statPendingSignups => 'En attente';
+
+  @override
+  String get statNobodyWaiting => 'Personne n’attend';
+
+  @override
+  String logSignupApproved(String name) {
+    return 'a approuvé le compte de $name';
+  }
+
+  @override
+  String logSignupRejected(String name) {
+    return 'a refusé la demande de $name';
+  }
 }

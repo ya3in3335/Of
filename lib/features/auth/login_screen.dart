@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/l10n_ext.dart';
 import '../../core/preferences.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/utils/formatters.dart';
@@ -171,6 +173,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         const SizedBox(height: Space.lg),
                         _DemoAccounts(busy: _demoBusy, onSignIn: _demoSignIn),
                       ],
+                      const SizedBox(height: Space.sm),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push(Routes.signup),
+                        icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                        label: Text(l10n.signupLink),
+                      ),
                       const SizedBox(height: Space.lg),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
