@@ -50,6 +50,7 @@ public sign-up, and the service-role key never ships in the app. See
 
 * [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architecture, data model, permissions, navigation, sync
 * [docs/SETUP.md](docs/SETUP.md): Supabase setup, first admin, APK build and signing, GitHub Actions build
+* [docs/CLOUD_SHELL.md](docs/CLOUD_SHELL.md): the same setup as commands, from a browser shell, no computer needed
 * [docs/SECURITY.md](docs/SECURITY.md): threat model and what was verified
 
 ## Quick start

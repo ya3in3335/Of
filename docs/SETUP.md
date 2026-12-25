@@ -29,16 +29,25 @@ Without the CLI, paste the four files from `supabase/migrations/` into
 The migrations create the tables, indexes, triggers, Row Level Security
 policies, the RPC functions, and the Realtime publication.
 
-## 3. Lock down authentication
+## 3. Authentication
 
 In **Authentication → Providers → Email**:
 
-* turn **off** "Allow new users to sign up" (there is no public registration);
-* turn **off** "Confirm email" (accounts are created already confirmed).
+* turn **on** "Allow new users to sign up" — anyone may ask for an account;
+* turn **on** "Confirm email", so only the owner of an address can queue up.
 
-`supabase/config.toml` already has these values for CLI-managed projects. As
-an extra safeguard, an account that was not created by an administrator gets
-an *inactive* profile and cannot read any data, even if sign-up were left on.
+Sign-up is not access. An account created this way is *pending*: Row Level
+Security refuses it every row, and `my_account_status()` — which returns that
+one account and nothing else — is the only call it can make. It stays that way
+until an administrator approves it from **Employees → Join requests**, which
+is also where the role is decided. Refusing leaves the account shut out for
+good. Accounts an administrator creates skip the queue entirely.
+
+Supabase's built-in mail server sends only a few confirmations an hour. For a
+shop that is plenty; set up your own SMTP in **Project Settings → Auth** if
+you ever need more.
+
+`supabase/config.toml` carries these values for CLI-managed projects.
 
 ## 4. Deploy the account-management Edge Function
 
@@ -59,7 +68,18 @@ supabase secrets set OUTIFOR_LOGIN_DOMAIN=outifor.local
    the top, and run it in the **SQL Editor**.
 
 The administrator signs in with the username `directeur` (or the full
-email). Every other account is created from the app: **Employees → New employee**.
+email), and is the account that approves everyone else. Other accounts arrive
+two ways: an administrator creates them in **Employees → New employee**, or a
+person signs up themselves and waits in **Employees → Join requests**.
+
+Tell people who to ask while they wait:
+
+```sql
+update public.app_settings set admin_contact_email = 'directeur@example.com' where id = 1;
+```
+
+See [CLOUD_SHELL.md](CLOUD_SHELL.md) to do all of this from a browser shell,
+without installing anything on a computer.
 
 ## 6. Configure and build the Android app
 

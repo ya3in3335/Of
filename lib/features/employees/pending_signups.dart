@@ -100,7 +100,7 @@ class _PendingRowState extends ConsumerState<_PendingRow> {
       if (!mounted) return;
       ref.invalidate(pendingSignupsProvider);
       ref.invalidate(employeesProvider);
-      showAppSnack(context, approve ? l10n.approvalsApproved : l10n.approvalsRejected);
+      showToast(context, approve ? l10n.approvalsApproved : l10n.approvalsRejected, kind: ToastKind.success);
     } catch (e) {
       if (mounted) showErrorToast(context, e);
     } finally {
