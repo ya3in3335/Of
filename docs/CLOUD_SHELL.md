@@ -130,21 +130,44 @@ curl -s -X POST "$SUPABASE_URL/auth/v1/admin/users" \
 JSON
 ```
 
-A JSON object with an `id` means it worked. Check the profile landed active:
+A JSON object with an `id` means it worked — but the account is not an
+administrator yet. GoTrue inserts the auth row first and writes `app_metadata`
+only afterwards, so the trigger that creates the profile never sees
+`outifor_provisioned`: it files a pending employee named after the email.
+Settle it with the service key, which the profile guard treats as privileged:
 
 ```bash
-export DB_URL="postgresql://postgres:$DB_PASSWORD@db.$PROJECT_REF.supabase.co:5432/postgres"
-psql "$DB_URL" -c "select username, role, is_active, approval_status from public.profiles;"
+curl -s -X PATCH "$SUPABASE_URL/rest/v1/profiles?username=eq.directeur" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+  -H "Content-Type: application/json" -H "Prefer: return=representation" \
+  -d '{"role":"admin","is_active":true,"approval_status":"approved"}' | jq
 ```
 
-You should see one row: `directeur | admin | t | approved`.
+If the email local part is not `directeur`, match on that instead — the
+trigger named the profile after it.
+
+Check the profile landed active:
+
+```bash
+curl -s "$SUPABASE_URL/rest/v1/profiles?select=username,role,is_active,approval_status" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" | jq
+```
+
+One row, `admin`, `is_active: true`, `approved`.
+
+(`psql` against `db.<ref>.supabase.co` fails from most browser shells with
+"Cannot assign requested address": that host is IPv6-only and Cloud Shell has
+no IPv6. Everything on this page goes through the REST API instead.)
 
 ## 8. Who to ask while waiting
 
 Someone waiting for approval sees this address on their screen:
 
 ```bash
-psql "$DB_URL" -c "update public.app_settings set admin_contact_email = '$ADMIN_EMAIL' where id = 1;"
+curl -s -X PATCH "$SUPABASE_URL/rest/v1/app_settings?id=eq.1" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" \
+  -H "Content-Type: application/json" -H "Prefer: return=representation" \
+  -d "{\"admin_contact_email\":\"$ADMIN_EMAIL\"}" | jq
 ```
 
 ## 9. Turn sign-up on
@@ -191,9 +214,9 @@ flutter build apk --release --dart-define-from-file=env/prod.json
 ## Checking it worked
 
 ```bash
-psql "$DB_URL" -c "select count(*) from public.customers;"                      # 0
-psql "$DB_URL" -c "select count(*) from public.profiles where is_active;"       # 1
-$SB functions list --project-ref "$PROJECT_REF"                            # admin-users
+curl -s "$SUPABASE_URL/rest/v1/customers?select=id" \
+  -H "apikey: $SERVICE_KEY" -H "Authorization: Bearer $SERVICE_KEY" | jq length   # 0
+$SB functions list --project-ref "$PROJECT_REF"                                   # admin-users
 ```
 
 Then open the app, sign in as `directeur`, and the Statistics tab should load.
@@ -204,6 +227,8 @@ Then open the app, sign in as `directeur`, and the Statistics tab should load.
   `$SB link` again with the right one.
 * The curl call returned `User already registered` — the account exists. Delete
   it in **Authentication → Users** and run the call again.
-* `psql: command not found` — `sudo apt-get install -y postgresql-client`.
-* The profile row says `is_active | f` — `outifor_provisioned` did not reach
-  the trigger. Check the JSON of step 7 and recreate the user.
+* `psql` says "Cannot assign requested address" — expected, see step 7. Use
+  the REST calls on this page.
+* The profile says `is_active: false` and `pending` — the PATCH in step 7 did
+  not run, or it matched no username. List the profiles and match on the
+  username the trigger actually gave it.

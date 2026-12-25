@@ -131,6 +131,21 @@ async function createAccount(admin: SupabaseClient, actorId: string, body: Recor
       error?.message ?? "Account creation failed");
   }
 
+  // GoTrue inserts the auth row first and writes app_metadata only afterwards,
+  // so the on_auth_user_created trigger never sees `outifor_provisioned` and
+  // files the profile as a pending employee under a username derived from the
+  // email. Settle it here, where the service role is allowed to.
+  const { error: profileError } = await admin
+    .from("profiles")
+    .update({ role, is_active: true, username, full_name: fullName, approval_status: "approved" })
+    .eq("id", data.user.id);
+  if (profileError) {
+    // An account nobody can use is worse than none: undo it rather than leave
+    // the administrator thinking the employee can sign in.
+    await admin.auth.admin.deleteUser(data.user.id).catch(() => {});
+    throw new HttpError(400, "create_failed", profileError.message);
+  }
+
   await log(admin, actorId, "employee_created", data.user.id, { username, role });
   return await loadTarget(admin, data.user.id);
 }
