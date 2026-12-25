@@ -9,6 +9,7 @@ import '../../core/errors/app_exception.dart';
 import '../../core/preferences.dart';
 import '../../core/providers.dart';
 import '../../data/models/profile.dart';
+import '../../data/repositories/auth_repository.dart';
 
 enum AuthPhase {
   initializing,
@@ -52,6 +53,9 @@ class AuthController extends Notifier<AuthState> {
   RealtimeChannel? _profileChannel;
   bool _userInitiatedSignOut = false;
   bool _checking = false;
+  /// True while signIn() is running, so the auth event it raises does not
+  /// start a second resolution of the same sign-in.
+  bool _passwordSignInFlight = false;
 
   @override
   AuthState build() {
@@ -137,11 +141,50 @@ class AuthController extends Notifier<AuthState> {
     if (event.event == AuthChangeEvent.signedOut && state.phase == AuthPhase.signedIn && !_userInitiatedSignOut) {
       // Refresh token rejected (expired, revoked or account banned).
       unawaited(_forceSignOut(AppErrorKind.sessionExpired));
+      return;
     }
+    // A Google sign-in arrives here, through the deep link, with no call of
+    // ours waiting on it. Resolve it the same way a password sign-in is.
+    if (event.event == AuthChangeEvent.signedIn &&
+        state.phase != AuthPhase.signedIn &&
+        !_passwordSignInFlight) {
+      unawaited(_resolveSession());
+    }
+  }
+
+  /// Turns a fresh Auth session into one of the three outcomes: signed in,
+  /// waiting at the door, or signed out because the account is switched off.
+  Future<void> _resolveSession() async {
+    try {
+      final profile = await ref.read(authRepositoryProvider).fetchActiveProfile();
+      if (profile != null) {
+        await _setSignedIn(profile);
+        return;
+      }
+      await _handleNoProfile();
+    } on AppException {
+      await _forceSignOut(AppErrorKind.sessionExpired);
+    }
+  }
+
+  /// Hands over to Google in the browser. Nothing is returned: the session
+  /// comes back through the deep link and _onAuthEvent picks it up.
+  Future<void> signInWithGoogle() async {
+    clearSignOutReason();
+    await ref.read(authRepositoryProvider).signInWithGoogle();
   }
 
   Future<void> signIn({required String identifier, required String password}) async {
     final repo = ref.read(authRepositoryProvider);
+    _passwordSignInFlight = true;
+    try {
+      await _signIn(repo, identifier, password);
+    } finally {
+      _passwordSignInFlight = false;
+    }
+  }
+
+  Future<void> _signIn(AuthRepository repo, String identifier, String password) async {
     await repo.signIn(identifier: identifier, password: password);
     Profile? profile;
     try {

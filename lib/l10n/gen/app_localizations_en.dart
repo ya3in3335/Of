@@ -1420,4 +1420,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String logSignupRejected(String name) {
     return 'refused the request of $name';
   }
+
+  @override
+  String get loginWithGoogle => 'Continue with Google';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get googleNewAccount => 'A Google account the directory does not know waits for approval, like any other request.';
 }

@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 
 import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
@@ -39,6 +40,23 @@ class AuthRepository {
         email: email.trim().toLowerCase(),
         password: password,
         data: {'full_name': fullName.trim()},
+      );
+    } catch (e) {
+      throw AppException.from(e);
+    }
+  }
+
+  /// Opens Google in the browser. The session arrives later, through the
+  /// deep link, as an onAuthStateChange event — not as a return value.
+  /// A Google account the directory has never seen lands pending, like any
+  /// other sign-up; one whose address already belongs to a confirmed account
+  /// signs into that account.
+  Future<void> signInWithGoogle() async {
+    try {
+      await _auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: AppConfig.oauthRedirect,
+        authScreenLaunchMode: LaunchMode.externalApplication,
       );
     } catch (e) {
       throw AppException.from(e);

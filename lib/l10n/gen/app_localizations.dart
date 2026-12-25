@@ -2619,6 +2619,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'refused the request of {name}'**
   String logSignupRejected(String name);
+
+  /// No description provided for @loginWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginWithGoogle;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get loginOr;
+
+  /// No description provided for @googleNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'A Google account the directory does not know waits for approval, like any other request.'**
+  String get googleNewAccount;
 }
 
 class _AppLocalizationsDelegate

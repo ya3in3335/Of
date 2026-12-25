@@ -13,6 +13,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/common.dart';
 import 'auth_controller.dart';
+import 'google_button.dart';
 
 /// Demo build only: the password behind the one-tap demo buttons. It exists
 /// only when DEMO_MODE is set, and the demo backend is in-memory.
@@ -169,6 +170,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: Space.xl),
                       AsyncButton(label: l10n.loginButton, icon: Icons.login_rounded, onPressed: _submit),
+                      if (AppConfig.googleSignIn) ...[
+                        const OrDivider(),
+                        GoogleSignInButton(onError: (m) => setState(() => _error = m)),
+                      ],
                       if (AppConfig.demoMode) ...[
                         const SizedBox(height: Space.lg),
                         _DemoAccounts(busy: _demoBusy, onSignIn: _demoSignIn),

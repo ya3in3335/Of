@@ -419,5 +419,8 @@
   "statPendingSignups": "ينتظرون",
   "statNobodyWaiting": "ما كاين حتى واحد",
   "logSignupApproved": "وافق على حساب {name}",
-  "logSignupRejected": "رفض طلب {name}"
+  "logSignupRejected": "رفض طلب {name}",
+  "loginWithGoogle": "متابعة بحساب Google",
+  "loginOr": "أو",
+  "googleNewAccount": "حساب Google اللي ما يعرفوش الدليل ينتظر الموافقة، كيما أي طلب آخر."
 }

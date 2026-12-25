@@ -43,6 +43,36 @@ until an administrator approves it from **Employees → Join requests**, which
 is also where the role is decided. Refusing leaves the account shut out for
 good. Accounts an administrator creates skip the queue entirely.
 
+### Sign in with Google
+
+In **Google Cloud Console** (the project you already have):
+
+1. **APIs & Services → OAuth consent screen**: External, fill in the app name
+   and your support email, and add your own address as a test user while it is
+   unpublished.
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID →
+   Web application**. Under *Authorised redirect URIs* add exactly:
+   `https://<project-ref>.supabase.co/auth/v1/callback`
+3. Copy the **Client ID** and **Client secret**.
+
+In Supabase:
+
+4. **Authentication → Providers → Google**: enable it, paste the two values.
+5. **Authentication → URL Configuration → Redirect URLs**: add
+   `dz.outifor://login-callback`.
+
+That is the whole setup — the app needs no Android OAuth client, because the
+browser finishes at Supabase and Supabase redirects to the deep link, which
+`AndroidManifest.xml` already claims.
+
+A Google account the directory has never seen lands in the approval queue like
+any other sign-up. One whose address already belongs to a confirmed account
+signs into that account instead, which is why the first administrator was
+created with a real address and `email_confirm`.
+
+Build with `--dart-define=GOOGLE_SIGN_IN=false` to hide the button, on a
+project where the provider is not set up.
+
 Supabase's built-in mail server sends only a few confirmations an hour. For a
 shop that is plenty; set up your own SMTP in **Project Settings → Auth** if
 you ever need more.

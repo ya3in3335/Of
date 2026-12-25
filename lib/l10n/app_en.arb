@@ -751,5 +751,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "loginWithGoogle": "Continue with Google",
+  "loginOr": "or",
+  "googleNewAccount": "A Google account the directory does not know waits for approval, like any other request."
 }

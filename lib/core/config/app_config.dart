@@ -35,6 +35,17 @@ class AppConfig {
 
   static const userAgentPackage = 'dz.outifor.outifor';
 
+  /// Where Supabase sends the browser back after a Google sign-in. It must be
+  /// listed in Authentication → URL Configuration → Redirect URLs, and it
+  /// matches the intent-filter in AndroidManifest.xml.
+  static const oauthRedirect = String.fromEnvironment(
+    'OAUTH_REDIRECT',
+    defaultValue: 'dz.outifor://login-callback',
+  );
+
+  /// Google sign-in is only offered when the project has the provider set up.
+  static const googleSignIn = bool.fromEnvironment('GOOGLE_SIGN_IN', defaultValue: true);
+
   /// Demo build: in-memory backend with sample data, clearly labelled in
   /// the UI. Enabled only with --dart-define=DEMO_MODE=true; never in production.
   static const demoMode = bool.fromEnvironment('DEMO_MODE');

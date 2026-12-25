@@ -419,5 +419,8 @@
   "statPendingSignups": "En attente",
   "statNobodyWaiting": "Personne n’attend",
   "logSignupApproved": "a approuvé le compte de {name}",
-  "logSignupRejected": "a refusé la demande de {name}"
+  "logSignupRejected": "a refusé la demande de {name}",
+  "loginWithGoogle": "Continuer avec Google",
+  "loginOr": "ou",
+  "googleNewAccount": "Un compte Google inconnu du répertoire attend l’approbation, comme toute autre demande."
 }

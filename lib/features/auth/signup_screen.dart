@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/l10n_ext.dart';
 import '../../core/router/app_router.dart';
@@ -11,6 +12,7 @@ import '../../core/utils/formatters.dart';
 import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/common.dart';
 import 'auth_controller.dart';
+import 'google_button.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
@@ -175,6 +177,16 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                       ),
                       const SizedBox(height: Space.xl),
                       AsyncButton(label: l10n.signupButton, icon: Icons.send_rounded, onPressed: _submit),
+                      if (AppConfig.googleSignIn) ...[
+                        const OrDivider(),
+                        GoogleSignInButton(onError: (m) => setState(() => _error = m)),
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          l10n.googleNewAccount,
+                          style: text.bodySmall?.copyWith(color: AppColors.textTertiary),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                       const SizedBox(height: Space.sm),
                       TextButton(
                         onPressed: () => context.go(Routes.login),

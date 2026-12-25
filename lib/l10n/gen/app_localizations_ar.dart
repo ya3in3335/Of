@@ -1417,4 +1417,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String logSignupRejected(String name) {
     return 'رفض طلب $name';
   }
+
+  @override
+  String get loginWithGoogle => 'متابعة بحساب Google';
+
+  @override
+  String get loginOr => 'أو';
+
+  @override
+  String get googleNewAccount => 'حساب Google اللي ما يعرفوش الدليل ينتظر الموافقة، كيما أي طلب آخر.';
 }

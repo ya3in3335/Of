@@ -1431,4 +1431,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String logSignupRejected(String name) {
     return 'a refusé la demande de $name';
   }
+
+  @override
+  String get loginWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get loginOr => 'ou';
+
+  @override
+  String get googleNewAccount => 'Un compte Google inconnu du répertoire attend l’approbation, comme toute autre demande.';
 }

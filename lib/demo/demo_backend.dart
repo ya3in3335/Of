@@ -413,6 +413,26 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    // No browser and no Google in the demo: show what a new Google account
+    // actually gets, which is a place in the queue.
+    const username = 'google.demo';
+    final existing = b.profiles.values.where((p) => p.username == username);
+    final p = existing.isNotEmpty
+        ? existing.first
+        : b._addProfile(
+            username,
+            'Compte Google (démo)',
+            UserRole.employee,
+            'demo1234',
+            approval: ApprovalStatus.pending,
+            createdAt: DateTime.now().toUtc(),
+          );
+    b.currentUserId = p.id;
+  }
+
+  @override
   Future<AccountStatus?> myAccountStatus() async {
     final p = b.me;
     if (p == null) return null;

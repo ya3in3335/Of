@@ -29,6 +29,9 @@ instead of being placed at a guessed point. Plus clusters, the user's own
 position, a notifications feed of directory changes, and offline search on
 the synced copy.
 
+Staff sign in with a username and password, or with **Continue with Google**.
+Either way a face the directory does not know waits for approval.
+
 **Administrators**: dashboard (recent customers, recent activity, quick
 actions) and a separate **Statistics** tab in the bottom bar (customer,
 active, archived and employee counters, additions over 7 and 30 days, and a
