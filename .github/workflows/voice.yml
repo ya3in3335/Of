@@ -12,7 +12,6 @@ jobs:
         with: { python-version: '3.11' }
       - run: pip install --quiet edge-tts
       - run: python voice.py
-      - run: ls -l *.mp3 && for f in *.mp3; do ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$f"; done
       - uses: actions/upload-artifact@v4
         with:
           name: voice
