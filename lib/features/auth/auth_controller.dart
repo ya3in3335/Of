@@ -56,13 +56,19 @@ class AuthController extends Notifier<AuthState> {
   /// True while signIn() is running, so the auth event it raises does not
   /// start a second resolution of the same sign-in.
   bool _passwordSignInFlight = false;
+  AppLifecycleListener? _lifecycle;
 
   @override
   AuthState build() {
     final repo = ref.watch(authRepositoryProvider);
     _authSub = repo.authStateChanges.listen(_onAuthEvent, onError: (_) {});
+    // Coming back from the Google browser can restart the app. The session is
+    // then still being parsed out of the deep link while build() runs, so the
+    // first look finds nothing; look again when the app comes to the front.
+    _lifecycle = AppLifecycleListener(onResume: _recheckSessionSoon);
     ref.onDispose(() {
       _authSub?.cancel();
+      _lifecycle?.dispose();
       _removeProfileChannel();
     });
 
@@ -137,7 +143,33 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Looks for a session that arrived without an event we caught — the deep
+  /// link landing during start-up, mainly. Cheap, and a no-op when signed in.
+  void _recheckSessionSoon() {
+    if (state.phase == AuthPhase.signedIn || state.phase == AuthPhase.initializing) return;
+    if (_passwordSignInFlight || _checking) return;
+    unawaited(() async {
+      // The link is parsed a moment after the app is shown again.
+      for (var i = 0; i < 6; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (state.phase == AuthPhase.signedIn) return;
+        if (ref.read(authRepositoryProvider).currentSession != null) {
+          await _resolveSession();
+          return;
+        }
+      }
+    }());
+  }
+
   void _onAuthEvent(sb.AuthState event) {
+    // A session restored or parsed from the deep link before this listener
+    // existed arrives as initialSession, not signedIn.
+    if (event.event == AuthChangeEvent.initialSession &&
+        event.session != null &&
+        state.phase == AuthPhase.signedOut) {
+      unawaited(_resolveSession());
+      return;
+    }
     if (event.event == AuthChangeEvent.signedOut && state.phase == AuthPhase.signedIn && !_userInitiatedSignOut) {
       // Refresh token rejected (expired, revoked or account banned).
       unawaited(_forceSignOut(AppErrorKind.sessionExpired));
