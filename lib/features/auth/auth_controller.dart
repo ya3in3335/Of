@@ -200,11 +200,20 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  /// Hands over to Google in the browser. Nothing is returned: the session
-  /// comes back through the deep link and _onAuthEvent picks it up.
-  Future<void> signInWithGoogle() async {
+  /// Google through the Android account picker. The session exists by the
+  /// time this returns, so resolve it here rather than waiting for an event.
+  /// Returns false when the person backed out of the picker.
+  Future<bool> signInWithGoogle() async {
     clearSignOutReason();
-    await ref.read(authRepositoryProvider).signInWithGoogle();
+    _passwordSignInFlight = true;
+    try {
+      final signedIn = await ref.read(authRepositoryProvider).signInWithGoogle();
+      if (!signedIn) return false;
+      await _resolveSession();
+      return true;
+    } finally {
+      _passwordSignInFlight = false;
+    }
   }
 
   Future<void> signIn({required String identifier, required String password}) async {

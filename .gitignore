@@ -55,4 +55,7 @@ supabase/.branches/
 android/key.properties
 *.jks
 *.keystore
+# except the shared development key: native Google sign-in needs one stable
+# signing fingerprint across CI builds. Real release keys stay out.
+!android/keys/outifor-dev.jks
 tool/splash_frames/out/

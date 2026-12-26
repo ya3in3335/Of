@@ -413,7 +413,7 @@ class DemoAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signInWithGoogle() async {
+  Future<bool> signInWithGoogle() async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     // No browser and no Google in the demo: show what a new Google account
     // actually gets, which is a place in the queue.
@@ -430,6 +430,7 @@ class DemoAuthRepository implements AuthRepository {
             createdAt: DateTime.now().toUtc(),
           );
     b.currentUserId = p.id;
+    return true;
   }
 
   @override

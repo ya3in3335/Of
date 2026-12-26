@@ -8,9 +8,9 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/utils/formatters.dart';
 import 'auth_controller.dart';
 
-/// Hands over to Google in the browser. Nothing happens on this screen after
-/// the tap: the session comes back through the deep link and the router moves
-/// on by itself, to the app or to the waiting screen.
+/// Opens the Android account picker. When it returns signed in, the router
+/// moves on by itself — to the app, or to the waiting screen for an account
+/// the directory has not approved yet.
 class GoogleSignInButton extends ConsumerStatefulWidget {
   const GoogleSignInButton({super.key, this.onError});
 
@@ -31,8 +31,7 @@ class _GoogleSignInButtonState extends ConsumerState<GoogleSignInButton> {
     } on AppException catch (e) {
       if (mounted) widget.onError?.call(errorMessage(context, e));
     } finally {
-      // The browser is open now; the button goes back to normal so a cancelled
-      // sign-in does not leave it spinning for ever.
+      // The picker is closed by now, one way or the other.
       if (mounted) setState(() => _busy = false);
     }
   }

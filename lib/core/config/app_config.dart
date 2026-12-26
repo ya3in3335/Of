@@ -46,6 +46,14 @@ class AppConfig {
   /// Google sign-in is only offered when the project has the provider set up.
   static const googleSignIn = bool.fromEnvironment('GOOGLE_SIGN_IN', defaultValue: true);
 
+  /// The Google *Web* client of this Supabase project. Android asks for it as
+  /// the "server client id": it is what makes Google mint an ID token that
+  /// Supabase will accept. Not a secret — it travels in every OAuth URL.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '910065435354-q4nnvol0rjlsmr2mjp6vmrv59ocl92kn.apps.googleusercontent.com',
+  );
+
   /// Demo build: in-memory backend with sample data, clearly labelled in
   /// the UI. Enabled only with --dart-define=DEMO_MODE=true; never in production.
   static const demoMode = bool.fromEnvironment('DEMO_MODE');

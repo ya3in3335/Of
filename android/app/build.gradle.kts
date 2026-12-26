@@ -12,6 +12,13 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
+// Shared development key, committed on purpose. Native Google sign-in is tied
+// to the signing certificate's SHA-1, and a key generated fresh on each CI
+// machine would change that fingerprint every build and break sign-in. This
+// key only identifies development builds; a real release key goes in
+// android/key.properties and takes precedence over it.
+val devKeystore = rootProject.file("keys/outifor-dev.jks")
+
 android {
     namespace = "dz.outifor.outifor"
     compileSdk = flutter.compileSdkVersion
@@ -45,16 +52,24 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
+        if (devKeystore.exists()) {
+            create("dev") {
+                keyAlias = "outifor"
+                keyPassword = "outifor"
+                storeFile = devKeystore
+                storePassword = "outifor"
+            }
+        }
     }
 
     buildTypes {
         release {
             // Without key.properties the release APK is signed with the debug
             // key: fine for testing, NOT for distribution.
-            signingConfig = if (keystoreProperties.isNotEmpty()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            signingConfig = when {
+                keystoreProperties.isNotEmpty() -> signingConfigs.getByName("release")
+                devKeystore.exists() -> signingConfigs.getByName("dev")
+                else -> signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true

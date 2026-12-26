@@ -45,15 +45,36 @@ good. Accounts an administrator creates skip the queue entirely.
 
 ### Sign in with Google
 
+Android does not use the browser for this. The app asks the system account
+picker for an ID token and hands that straight to Supabase, which is why the
+sign-in is tied to the **signing certificate** of the build.
+
+`android/keys/outifor-dev.jks` is committed on purpose so every CI build is
+signed with the same key and keeps the same fingerprint:
+
+```
+SHA-1  A7:2A:FB:62:E3:FB:A9:16:79:E9:A1:D8:76:C6:2F:F4:41:0E:32:F2
+```
+
+It is a development key and nothing more: it identifies builds, it protects
+nothing. Before distributing the app, make a real key, put it in
+`android/key.properties` (git-ignored, it wins over the dev key), and register
+its own SHA-1 as a second Android OAuth client.
+
 In **Google Cloud Console** (the project you already have):
 
 1. **APIs & Services → OAuth consent screen**: External, fill in the app name
    and your support email, and add your own address as a test user while it is
    unpublished.
-2. **APIs & Services → Credentials → Create credentials → OAuth client ID →
-   Web application**. Under *Authorised redirect URIs* add exactly:
+2. **Credentials → Create credentials → OAuth client ID → Web application**.
+   Under *Authorised redirect URIs* add exactly:
    `https://<project-ref>.supabase.co/auth/v1/callback`
-3. Copy the **Client ID** and **Client secret**.
+3. Copy the **Client ID** and **Client secret** — Supabase needs both, and the
+   client ID is also what the app sends as its server client id.
+4. **Create credentials → OAuth client ID → Android**, with package name
+   `dz.outifor.outifor` and the SHA-1 above. It needs no secret and is never
+   pasted anywhere: Google matches the app by its signature. Without it the
+   account picker returns no ID token.
 
 In Supabase, either click through **Authentication → Providers → Google** and
 **URL Configuration → Redirect URLs**, or let `supabase/config.toml` do both

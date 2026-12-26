@@ -1,3 +1,4 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_config.dart';
@@ -45,22 +46,44 @@ class AuthRepository {
     }
   }
 
-  /// Opens Google in the browser. The session arrives later, through the
-  /// deep link, as an onAuthStateChange event — not as a return value.
+  /// Signs in with the Android account picker: no browser, no deep link back.
+  /// Google returns an ID token here and Supabase exchanges it for a session
+  /// before this future completes, so the caller gets a real answer.
+  ///
   /// A Google account the directory has never seen lands pending, like any
   /// other sign-up; one whose address already belongs to a confirmed account
   /// signs into that account.
-  Future<void> signInWithGoogle() async {
+  ///
+  /// Returns false when the person backed out of the picker, which is not an
+  /// error and should leave the screen as it was.
+  Future<bool> signInWithGoogle() async {
     try {
-      await _auth.signInWithOAuth(
-        OAuthProvider.google,
-        redirectTo: AppConfig.oauthRedirect,
-        // A Custom Tab, not the full browser. Chrome refuses to launch an app
-        // from a custom scheme when a server redirect asks for it with no tap
-        // behind it, which left the sign-in stranded in the browser; a Custom
-        // Tab is bound to this app and hands the link straight back.
-        authScreenLaunchMode: LaunchMode.inAppBrowserView,
+      final google = GoogleSignIn(
+        // Ask Google for a token minted for the Supabase project's web client,
+        // which is the audience Supabase checks.
+        serverClientId: AppConfig.googleWebClientId,
+        scopes: const ['email', 'profile'],
       );
+      // Leave no stale account selected from a previous attempt.
+      await google.signOut();
+      final account = await google.signIn();
+      if (account == null) return false;
+
+      final auth = await account.authentication;
+      final idToken = auth.idToken;
+      if (idToken == null) {
+        throw const AppException(
+          AppErrorKind.unknown,
+          'Google returned no ID token. Check that the Android OAuth client '
+          'matches this build\'s signing certificate.',
+        );
+      }
+      await _auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: auth.accessToken,
+      );
+      return true;
     } catch (e) {
       throw AppException.from(e);
     }
