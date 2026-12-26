@@ -774,5 +774,45 @@
         "type": "String"
       }
     }
+  },
+  "routeSummary": "{distance} · about {duration} by car",
+  "@routeSummary": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "routeClear": "Clear route",
+  "routeOpenExternal": "Open in Maps",
+  "routeMinutes": "{count} min",
+  "@routeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeHours": "{count} h",
+  "@routeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeHoursMinutes": "{hours} h {minutes}",
+  "@routeHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

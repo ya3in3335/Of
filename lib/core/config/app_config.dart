@@ -38,6 +38,14 @@ class AppConfig {
   /// Where releases are published, and the build this APK was cut as. CI
   /// passes the number; a local build leaves it 0, which turns update checks
   /// off rather than nagging about a version that cannot be compared.
+  /// Road routing for the in-app route line. A public OSRM instance: no key,
+  /// no account, best effort. Point it elsewhere with --dart-define if the
+  /// shared server is ever too slow.
+  static const routingBaseUrl = String.fromEnvironment(
+    'ROUTING_BASE_URL',
+    defaultValue: 'https://router.project-osrm.org',
+  );
+
   static const updateRepo = 'ya3in3335/Of';
   static const buildNumber = int.fromEnvironment('BUILD_NUMBER');
 

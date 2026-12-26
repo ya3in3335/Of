@@ -13,9 +13,11 @@ import '../../core/theme/app_tokens.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/customer.dart';
 import '../../data/services/geo_services.dart';
+import '../../data/services/routing_service.dart';
 import '../../domain/customer_search.dart';
 import '../../domain/directory_controller.dart';
 import '../../shared/widgets/common.dart';
+import '../../shared/widgets/feedback.dart';
 import '../auth/auth_controller.dart';
 import '../customers/customer_actions.dart';
 import '../settings/app_settings_controller.dart';
@@ -45,6 +47,8 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
   String _query = '';
   bool _showResults = false;
   bool _nearestFirst = false;
+  DrivingRoute? _route;
+  bool _routing = false;
 
   @override
   void dispose() {
@@ -81,6 +85,48 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
     _map.move(result.point!, 14);
   }
 
+  /// Draws the road to this customer on the map instead of handing the task
+  /// to another app. Needs the phone's position, so it asks for it first.
+  Future<void> _routeTo(Customer customer) async {
+    final point = customer.point;
+    if (point == null) return;
+    setState(() => _routing = true);
+    try {
+      var me = _me;
+      if (me == null) {
+        final result = await ref.read(locationServiceProvider).currentPosition();
+        if (!mounted) return;
+        if (result.point == null) {
+          showLocationFailure(context, ref, result.failure!);
+          return;
+        }
+        me = result.point;
+        setState(() => _me = me);
+      }
+      final route = await ref.read(routingServiceProvider).drive(from: me!, to: point);
+      if (!mounted) return;
+      setState(() => _route = route);
+      _fitPoints(route.points);
+    } catch (e) {
+      if (mounted) showErrorToast(context, e);
+    } finally {
+      if (mounted) setState(() => _routing = false);
+    }
+  }
+
+  void _clearRoute() => setState(() => _route = null);
+
+  void _fitPoints(List<LatLng> points) {
+    if (points.length < 2) return;
+    _map.fitCamera(
+      CameraFit.coordinates(
+        coordinates: points,
+        padding: const EdgeInsets.fromLTRB(48, 110, 48, 230),
+        maxZoom: 16,
+      ),
+    );
+  }
+
   void _clearSearch() {
     _search.clear();
     _focus.unfocus();
@@ -103,6 +149,7 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
     setState(() {
       _selected = customer;
       _showResults = false;
+      _route = null;
     });
     _map.move(customer.point!, 16);
   }
@@ -228,6 +275,7 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
                 setState(() {
                   _selected = null;
                   _showResults = false;
+                  _route = null;
                 });
               },
               onMapReady: () {
@@ -239,6 +287,14 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
             ),
             children: [
               const BaseTiles(),
+              if (_route != null)
+                PolylineLayer(
+                  polylines: [
+                    // A casing under the line keeps it readable over any tile.
+                    Polyline(points: _route!.points, strokeWidth: 9, color: Colors.white),
+                    Polyline(points: _route!.points, strokeWidth: 5, color: AppColors.blue),
+                  ],
+                ),
               MarkerClusterLayerWidget(
                 // Rebuild the cluster layer when the pinned set changes.
                 key: ValueKey('pins-${pinned.length}-$query'),
@@ -263,6 +319,7 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
                       setState(() {
                         _selected = c;
                         _showResults = false;
+                        _route = null;
                       });
                     }
                   },
@@ -396,7 +453,16 @@ class _MapOverviewScreenState extends ConsumerState<MapOverviewScreen> {
             left: Space.md,
             right: Space.md,
             bottom: selected != null ? Space.md + bottomInset : -220,
-            child: selected == null ? const SizedBox.shrink() : _SelectedCard(customer: selected, me: _me),
+            child: selected == null
+                ? const SizedBox.shrink()
+                : _SelectedCard(
+                    customer: selected,
+                    me: _me,
+                    route: _route,
+                    routing: _routing,
+                    onRoute: () => _routeTo(selected),
+                    onClearRoute: _clearRoute,
+                  ),
           ),
         ],
       ),
@@ -595,6 +661,15 @@ class _ResultRow extends StatelessWidget {
   }
 }
 
+/// Travel time, rounded the way a person would say it.
+String _minutes(BuildContext context, double seconds) {
+  final mins = (seconds / 60).round();
+  if (mins < 60) return context.l10n.routeMinutes(mins);
+  final h = mins ~/ 60;
+  final m = mins % 60;
+  return m == 0 ? context.l10n.routeHours(h) : context.l10n.routeHoursMinutes(h, m);
+}
+
 class _Pill extends StatelessWidget {
   const _Pill({required this.icon, required this.color, required this.label, this.onTap});
   final IconData icon;
@@ -629,9 +704,22 @@ class _Pill extends StatelessWidget {
 }
 
 class _SelectedCard extends ConsumerWidget {
-  const _SelectedCard({required this.customer, this.me});
+  const _SelectedCard({
+    required this.customer,
+    this.me,
+    this.route,
+    this.routing = false,
+    required this.onRoute,
+    required this.onClearRoute,
+  });
   final Customer customer;
   final LatLng? me;
+
+  /// The road currently drawn to this customer, if any.
+  final DrivingRoute? route;
+  final bool routing;
+  final VoidCallback onRoute;
+  final VoidCallback onClearRoute;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -687,6 +775,35 @@ class _SelectedCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (route != null) ...[
+            const SizedBox(height: Space.sm),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 6),
+              decoration: BoxDecoration(color: AppColors.infoSoft, borderRadius: Radii.field),
+              child: Row(
+                children: [
+                  const Icon(Icons.route_rounded, size: 18, color: AppColors.blue),
+                  const SizedBox(width: Space.xs),
+                  Expanded(
+                    child: Text(
+                      l10n.routeSummary(
+                        Formatters.distance(context, route!.meters),
+                        _minutes(context, route!.seconds),
+                      ),
+                      style: text.bodySmall?.copyWith(color: AppColors.textPrimary),
+                    ),
+                  ),
+                  // Google Maps is still there for turn-by-turn with voice.
+                  IconButton(
+                    tooltip: l10n.routeOpenExternal,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () => actions.navigate(customer),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: Space.sm),
           Row(
             children: [
@@ -704,9 +821,15 @@ class _SelectedCard extends ConsumerWidget {
               Expanded(
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-                  onPressed: () => actions.navigate(customer),
-                  icon: const Icon(Icons.navigation_rounded, size: 18),
-                  label: Text(l10n.actionNavigate),
+                  onPressed: routing ? null : (route == null ? onRoute : onClearRoute),
+                  icon: routing
+                      ? const SizedBox(
+                          height: 16,
+                          width: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : Icon(route == null ? Icons.navigation_rounded : Icons.close_rounded, size: 18),
+                  label: Text(route == null ? l10n.actionNavigate : l10n.routeClear),
                 ),
               ),
             ],

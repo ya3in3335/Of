@@ -428,5 +428,11 @@
   "updateDownload": "تحميل",
   "updateInstallHint": "التحميل يحل في المتصفح؛ حلّ الملف باش تركّب.",
   "updateVersion": "النسخة {version}",
-  "updateAvailable": "النسخة {version} خرجت"
+  "updateAvailable": "النسخة {version} خرجت",
+  "routeSummary": "{distance} · حوالي {duration} بالسيارة",
+  "routeClear": "امسح الطريق",
+  "routeOpenExternal": "افتح في الخرائط",
+  "routeMinutes": "{count} دقيقة",
+  "routeHours": "{count} ساعة",
+  "routeHoursMinutes": "{hours} سا {minutes} د"
 }

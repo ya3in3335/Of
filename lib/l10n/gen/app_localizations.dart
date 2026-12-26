@@ -2673,6 +2673,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Version {version} is out'**
   String updateAvailable(String version);
+
+  /// No description provided for @routeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · about {duration} by car'**
+  String routeSummary(String distance, String duration);
+
+  /// No description provided for @routeClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear route'**
+  String get routeClear;
+
+  /// No description provided for @routeOpenExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get routeOpenExternal;
+
+  /// No description provided for @routeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String routeMinutes(int count);
+
+  /// No description provided for @routeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} h'**
+  String routeHours(int count);
+
+  /// No description provided for @routeHoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes}'**
+  String routeHoursMinutes(int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate

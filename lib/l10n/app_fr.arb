@@ -428,5 +428,11 @@
   "updateDownload": "Télécharger",
   "updateInstallHint": "Le téléchargement s’ouvre dans le navigateur ; ouvrez le fichier pour installer.",
   "updateVersion": "Version {version}",
-  "updateAvailable": "La version {version} est disponible"
+  "updateAvailable": "La version {version} est disponible",
+  "routeSummary": "{distance} · environ {duration} en voiture",
+  "routeClear": "Effacer",
+  "routeOpenExternal": "Ouvrir dans Maps",
+  "routeMinutes": "{count} min",
+  "routeHours": "{count} h",
+  "routeHoursMinutes": "{hours} h {minutes}"
 }

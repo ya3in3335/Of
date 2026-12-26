@@ -1448,4 +1448,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String updateAvailable(String version) {
     return 'النسخة $version خرجت';
   }
+
+  @override
+  String routeSummary(String distance, String duration) {
+    return '$distance · حوالي $duration بالسيارة';
+  }
+
+  @override
+  String get routeClear => 'امسح الطريق';
+
+  @override
+  String get routeOpenExternal => 'افتح في الخرائط';
+
+  @override
+  String routeMinutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String routeHours(int count) {
+    return '$count ساعة';
+  }
+
+  @override
+  String routeHoursMinutes(int hours, int minutes) {
+    return '$hours سا $minutes د';
+  }
 }

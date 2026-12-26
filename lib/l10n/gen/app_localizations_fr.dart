@@ -1462,4 +1462,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String updateAvailable(String version) {
     return 'La version $version est disponible';
   }
+
+  @override
+  String routeSummary(String distance, String duration) {
+    return '$distance · environ $duration en voiture';
+  }
+
+  @override
+  String get routeClear => 'Effacer';
+
+  @override
+  String get routeOpenExternal => 'Ouvrir dans Maps';
+
+  @override
+  String routeMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String routeHours(int count) {
+    return '$count h';
+  }
+
+  @override
+  String routeHoursMinutes(int hours, int minutes) {
+    return '$hours h $minutes';
+  }
 }
