@@ -29,6 +29,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Android lint crashes inside google_sign_in_android's Javadoc parser on
+    // this AGP (NoSuchMethodError in JavaDocParser), which fails the release
+    // build for a comment in someone else's library. Dart code is still
+    // checked: `flutter analyze` runs on every build.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     defaultConfig {
         applicationId = "dz.outifor.outifor"
         // You can update the following values to match your application needs.
