@@ -55,7 +55,11 @@ class AuthRepository {
       await _auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: AppConfig.oauthRedirect,
-        authScreenLaunchMode: LaunchMode.externalApplication,
+        // A Custom Tab, not the full browser. Chrome refuses to launch an app
+        // from a custom scheme when a server redirect asks for it with no tap
+        // behind it, which left the sign-in stranded in the browser; a Custom
+        // Tab is bound to this app and hands the link straight back.
+        authScreenLaunchMode: LaunchMode.inAppBrowserView,
       );
     } catch (e) {
       throw AppException.from(e);
