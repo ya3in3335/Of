@@ -17,7 +17,7 @@ jobs:
       - run: ls -l *.mp3
       - name: Commit the audio back
         run: |
-          mkdir -p out && mv *.mp3 out/
+          mkdir -p out && rm -f out/*.mp3 && mv *.mp3 out/
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add -f out/*.mp3
