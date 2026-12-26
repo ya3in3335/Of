@@ -422,5 +422,11 @@
   "logSignupRejected": "رفض طلب {name}",
   "loginWithGoogle": "متابعة بحساب Google",
   "loginOr": "أو",
-  "googleNewAccount": "حساب Google اللي ما يعرفوش الدليل ينتظر الموافقة، كيما أي طلب آخر."
+  "googleNewAccount": "حساب Google اللي ما يعرفوش الدليل ينتظر الموافقة، كيما أي طلب آخر.",
+  "updateRequiredTitle": "تحديث إجباري",
+  "updateRequiredBody": "هذي النسخة ما بقاتش تتستعمل. ركّب الجديدة باش تكمّل.",
+  "updateDownload": "تحميل",
+  "updateInstallHint": "التحميل يحل في المتصفح؛ حلّ الملف باش تركّب.",
+  "updateVersion": "النسخة {version}",
+  "updateAvailable": "النسخة {version} خرجت"
 }

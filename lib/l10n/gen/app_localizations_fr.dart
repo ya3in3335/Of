@@ -1440,4 +1440,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get googleNewAccount => 'Un compte Google inconnu du répertoire attend l’approbation, comme toute autre demande.';
+
+  @override
+  String get updateRequiredTitle => 'Mise à jour obligatoire';
+
+  @override
+  String get updateRequiredBody => 'Cette version ne peut plus être utilisée. Installez la nouvelle pour continuer.';
+
+  @override
+  String get updateDownload => 'Télécharger';
+
+  @override
+  String get updateInstallHint => 'Le téléchargement s’ouvre dans le navigateur ; ouvrez le fichier pour installer.';
+
+  @override
+  String updateVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'La version $version est disponible';
+  }
 }

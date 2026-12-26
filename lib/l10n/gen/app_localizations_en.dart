@@ -1429,4 +1429,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get googleNewAccount => 'A Google account the directory does not know waits for approval, like any other request.';
+
+  @override
+  String get updateRequiredTitle => 'Update required';
+
+  @override
+  String get updateRequiredBody => 'This version can no longer be used. Install the new one to carry on.';
+
+  @override
+  String get updateDownload => 'Download';
+
+  @override
+  String get updateInstallHint => 'The download opens in your browser; open the file to install.';
+
+  @override
+  String updateVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is out';
+  }
 }

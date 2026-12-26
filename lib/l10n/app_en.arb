@@ -754,5 +754,25 @@
   },
   "loginWithGoogle": "Continue with Google",
   "loginOr": "or",
-  "googleNewAccount": "A Google account the directory does not know waits for approval, like any other request."
+  "googleNewAccount": "A Google account the directory does not know waits for approval, like any other request.",
+  "updateRequiredTitle": "Update required",
+  "updateRequiredBody": "This version can no longer be used. Install the new one to carry on.",
+  "updateDownload": "Download",
+  "updateInstallHint": "The download opens in your browser; open the file to install.",
+  "updateVersion": "Version {version}",
+  "@updateVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Version {version} is out",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  }
 }

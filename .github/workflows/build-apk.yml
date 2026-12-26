@@ -88,8 +88,25 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
+      # The build number is what the in-app update check compares against the
+      # latest release tag, so a tagged build must carry the tag's number.
+      - name: Version
+        run: |
+          REF="${GITHUB_REF#refs/tags/v}"
+          if [ "$REF" != "$GITHUB_REF" ]; then
+            echo "BUILD_NAME=$REF" >> "$GITHUB_ENV"
+            echo "BUILD_NUMBER=${REF##*.}" >> "$GITHUB_ENV"
+          else
+            echo "BUILD_NAME=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+            echo "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          fi
+
       - name: Build release APK
-        run: flutter build apk --release --dart-define-from-file=env/prod.json
+        run: |
+          flutter build apk --release \
+            --dart-define-from-file=env/prod.json \
+            --dart-define=BUILD_NUMBER="$BUILD_NUMBER" \
+            --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
 
       - name: Prepare the APK
         run: |

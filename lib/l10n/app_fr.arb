@@ -422,5 +422,11 @@
   "logSignupRejected": "a refusé la demande de {name}",
   "loginWithGoogle": "Continuer avec Google",
   "loginOr": "ou",
-  "googleNewAccount": "Un compte Google inconnu du répertoire attend l’approbation, comme toute autre demande."
+  "googleNewAccount": "Un compte Google inconnu du répertoire attend l’approbation, comme toute autre demande.",
+  "updateRequiredTitle": "Mise à jour obligatoire",
+  "updateRequiredBody": "Cette version ne peut plus être utilisée. Installez la nouvelle pour continuer.",
+  "updateDownload": "Télécharger",
+  "updateInstallHint": "Le téléchargement s’ouvre dans le navigateur ; ouvrez le fichier pour installer.",
+  "updateVersion": "Version {version}",
+  "updateAvailable": "La version {version} est disponible"
 }

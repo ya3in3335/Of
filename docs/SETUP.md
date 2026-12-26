@@ -178,6 +178,26 @@ safe: if you lose it, you can no longer publish updates.
 
 Smaller APKs, one per CPU type: `flutter build apk --release --split-per-abi --dart-define-from-file=env/prod.json`.
 
+### Shipping an update
+
+The app checks the repository's latest release every half hour and when it
+comes back to the front. Tag a release and everyone sees it:
+
+```bash
+git tag v1.0.4 && git push origin v1.0.4
+```
+
+The last number of the tag is the build number, and it is what the check
+compares against — so it must go up with every release.
+
+Put `[required]` anywhere in the release notes and the update stops being a
+suggestion: the app covers itself with a card that cannot be dismissed, and
+the old build cannot be used at all. Leave it out and the update is a strip
+at the top that can be put away for the session.
+
+Write the notes for the people who read them — what changed, in their
+language. The `[required]` marker is stripped before the card shows it.
+
 ### Building on GitHub instead of on your machine
 
 `.github/workflows/build-apk.yml` builds the APK on every push and on

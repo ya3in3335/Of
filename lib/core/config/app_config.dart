@@ -35,6 +35,12 @@ class AppConfig {
 
   static const userAgentPackage = 'dz.outifor.outifor';
 
+  /// Where releases are published, and the build this APK was cut as. CI
+  /// passes the number; a local build leaves it 0, which turns update checks
+  /// off rather than nagging about a version that cannot be compared.
+  static const updateRepo = 'ya3in3335/Of';
+  static const buildNumber = int.fromEnvironment('BUILD_NUMBER');
+
   /// Where Supabase sends the browser back after a Google sign-in. It must be
   /// listed in Authentication → URL Configuration → Redirect URLs, and it
   /// matches the intent-filter in AndroidManifest.xml.

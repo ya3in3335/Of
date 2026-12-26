@@ -1426,4 +1426,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get googleNewAccount => 'حساب Google اللي ما يعرفوش الدليل ينتظر الموافقة، كيما أي طلب آخر.';
+
+  @override
+  String get updateRequiredTitle => 'تحديث إجباري';
+
+  @override
+  String get updateRequiredBody => 'هذي النسخة ما بقاتش تتستعمل. ركّب الجديدة باش تكمّل.';
+
+  @override
+  String get updateDownload => 'تحميل';
+
+  @override
+  String get updateInstallHint => 'التحميل يحل في المتصفح؛ حلّ الملف باش تركّب.';
+
+  @override
+  String updateVersion(String version) {
+    return 'النسخة $version';
+  }
+
+  @override
+  String updateAvailable(String version) {
+    return 'النسخة $version خرجت';
+  }
 }

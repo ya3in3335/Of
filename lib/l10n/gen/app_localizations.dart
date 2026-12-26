@@ -2637,6 +2637,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A Google account the directory does not know waits for approval, like any other request.'**
   String get googleNewAccount;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update required'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version can no longer be used. Install the new one to carry on.'**
+  String get updateRequiredBody;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownload;
+
+  /// No description provided for @updateInstallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The download opens in your browser; open the file to install.'**
+  String get updateInstallHint;
+
+  /// No description provided for @updateVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String updateVersion(String version);
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is out'**
+  String updateAvailable(String version);
 }
 
 class _AppLocalizationsDelegate
