@@ -187,8 +187,11 @@ comes back to the front. Tag a release and everyone sees it:
 git tag v1.0.4 && git push origin v1.0.4
 ```
 
-The last number of the tag is the build number, and it is what the check
-compares against — so it must go up with every release.
+`v1.2.3` becomes build 10203, which is what the check compares, so the
+version itself is the ordering: raise any part of it and the update is seen.
+
+Builds that are not releases carry build 0 and run no update check — only a
+released app watches for releases.
 
 Put `[required]` anywhere in the release notes and the update stops being a
 suggestion: the app covers itself with a card that cannot be dismissed, and

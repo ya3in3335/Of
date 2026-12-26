@@ -94,18 +94,25 @@ jobs:
         run: |
           REF="${GITHUB_REF#refs/tags/v}"
           if [ "$REF" != "$GITHUB_REF" ]; then
+            # v1.2.3 -> 10203. Always above a run number, and it rises with
+            # the version, which is what the update check compares.
+            IFS=. read -r MA MI PA <<< "$REF"
             echo "BUILD_NAME=$REF" >> "$GITHUB_ENV"
-            echo "BUILD_NUMBER=${REF##*.}" >> "$GITHUB_ENV"
+            echo "BUILD_NUMBER=$(( MA * 10000 + MI * 100 + PA ))" >> "$GITHUB_ENV"
+            echo "UPDATE_BUILD=$(( MA * 10000 + MI * 100 + PA ))" >> "$GITHUB_ENV"
           else
+            # Not a release: version it by run number so builds install over
+            # each other, and pass 0 so the app runs no update check at all.
             echo "BUILD_NAME=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
             echo "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+            echo "UPDATE_BUILD=0" >> "$GITHUB_ENV"
           fi
 
       - name: Build release APK
         run: |
           flutter build apk --release \
             --dart-define-from-file=env/prod.json \
-            --dart-define=BUILD_NUMBER="$BUILD_NUMBER" \
+            --dart-define=BUILD_NUMBER="$UPDATE_BUILD" \
             --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
 
       - name: Prepare the APK
