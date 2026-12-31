@@ -17,6 +17,7 @@ import '../../core/utils/text_normalizer.dart';
 import '../../core/utils/validators.dart';
 import '../../data/models/customer.dart';
 import '../../data/services/geo_services.dart';
+import '../../data/services/shared_place_service.dart';
 import '../../domain/directory_controller.dart';
 import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/common.dart';
@@ -72,6 +73,13 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     for (final c in [_first, _last, _phone, _phone2, _whatsapp]) {
       c.addListener(_scheduleDuplicateHint);
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final shared = ref.read(pendingSharedPlaceProvider);
+      if (shared != null) {
+        ref.read(pendingSharedPlaceProvider.notifier).state = null;
+        _applySharedPlace(shared);
+      }
+    });
   }
 
   void _load(Customer c) {
@@ -308,6 +316,34 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     showToast(context, context.l10n.formPlaceSearchFilled);
   }
 
+  /// A place shared in from Google Maps. The link carries the exact point and
+  /// usually the shop's name, but no administrative names, so those are filled
+  /// from a reverse lookup — quietly, because a missing commune must never
+  /// stop the customer being saved.
+  Future<void> _applySharedPlace(SharedPlace place) async {
+    setState(() {
+      _point = place.point;
+      _dirty = true;
+      if (_business.text.trim().isEmpty && place.name != null && place.name!.trim().isNotEmpty) {
+        _business.text = place.name!.trim();
+      }
+    });
+    if (mounted) showToast(context, context.l10n.formPlaceShared);
+
+    final hit = await ref.read(geocodingProvider).reverse(place.point, language: context.languageCode);
+    if (hit == null || !mounted) return;
+    setState(() {
+      if (_wilaya.text.trim().isEmpty && hit.wilaya != null) {
+        _wilaya.text = matchWilaya(hit.wilaya!) ?? hit.wilaya!.trim();
+      }
+      if (_commune.text.trim().isEmpty && hit.commune != null) _commune.text = hit.commune!.trim();
+      if (_address.text.trim().isEmpty) {
+        final line = place.name ?? hit.address ?? hit.label;
+        if (line.trim().isNotEmpty) _address.text = line.trim();
+      }
+    });
+  }
+
   Future<void> _pickLocation() async {
     final picked = await LocationPickerScreen.open(
       context,
@@ -356,6 +392,13 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // A share that lands while this form is open fills it in place, so the
+    // user never loses what they have already typed.
+    ref.listen(pendingSharedPlaceProvider, (_, next) {
+      if (next == null) return;
+      ref.read(pendingSharedPlaceProvider.notifier).state = null;
+      _applySharedPlace(next);
+    });
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
 
@@ -810,6 +853,21 @@ class _PlaceSearchFieldState extends ConsumerState<_PlaceSearchField> {
                             _onChanged('');
                           },
                         )),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: Space.xs),
+          child: Row(
+            children: [
+              Expanded(child: Text(l10n.formShareBackHint, style: text.bodySmall)),
+              TextButton.icon(
+                onPressed: () => ref
+                    .read(launcherProvider)
+                    .searchAddress(_controller.text.trim().isEmpty ? 'quincaillerie' : _controller.text.trim()),
+                icon: const Icon(Icons.map_outlined, size: 18),
+                label: Text(l10n.formOpenMaps),
+              ),
+            ],
           ),
         ),
         if (_error != null)

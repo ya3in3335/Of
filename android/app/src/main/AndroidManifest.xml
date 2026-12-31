@@ -41,6 +41,15 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="dz.outifor" android:host="login-callback"/>
             </intent-filter>
+            <!-- Google Maps has no way to hand a chosen place back to an app,
+                 but every place has a Share button. OUTIFOR appears in that
+                 sheet, reads the link and fills the customer's location from
+                 it, so nobody copies coordinates by hand. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

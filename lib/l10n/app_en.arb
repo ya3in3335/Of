@@ -817,5 +817,9 @@
   },
   "formPlaceSearch": "Find the shop",
   "formPlaceSearchHint": "Shop name or address — searches Google Maps",
-  "formPlaceSearchFilled": "Address and map point filled from the result"
+  "formPlaceSearchFilled": "Address and map point filled from the result",
+  "shareLinkUnreadable": "That link could not be read. Share the place from Google Maps again.",
+  "formOpenMaps": "Open Google Maps",
+  "formShareBackHint": "Find the shop in Google Maps, then Share → OUTIFOR",
+  "formPlaceShared": "Location received from Google Maps"
 }

@@ -1624,6 +1624,18 @@ abstract class AppLocalizations {
 
   String get formPlaceSearchFilled;
 
+
+  String get shareLinkUnreadable;
+
+
+  String get formOpenMaps;
+
+
+  String get formShareBackHint;
+
+
+  String get formPlaceShared;
+
   /// No description provided for @pickerNoAddressFound.
   ///
   /// In en, this message translates to:

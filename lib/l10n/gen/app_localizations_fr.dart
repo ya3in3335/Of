@@ -874,6 +874,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   String get formPlaceSearchFilled => 'L\'adresse et le point ont été remplis depuis le résultat';
 
+
+
+  @override
+
+
+  String get shareLinkUnreadable => 'Lien illisible. Reviens à Google Maps et partage le lieu à nouveau.';
+
+
+
+  @override
+
+
+  String get formOpenMaps => 'Ouvrir Google Maps';
+
+
+
+  @override
+
+
+  String get formShareBackHint => 'Cherche le commerce dans Google Maps, puis : Partager → OUTIFOR';
+
+
+
+  @override
+
+
+  String get formPlaceShared => 'Position reçue depuis Google Maps';
+
   @override
   String get pickerNoAddressFound =>
       'Aucune adresse trouvée. Déplacez la carte manuellement.';

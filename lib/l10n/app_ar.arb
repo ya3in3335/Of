@@ -437,5 +437,9 @@
   "routeHoursMinutes": "{hours} سا {minutes} د",
   "formPlaceSearch": "ابحث عن المحل",
   "formPlaceSearchHint": "اسم المحل أو العنوان — يبحث في خرائط قوقل",
-  "formPlaceSearchFilled": "تم ملء العنوان والموقع من نتيجة البحث"
+  "formPlaceSearchFilled": "تم ملء العنوان والموقع من نتيجة البحث",
+  "shareLinkUnreadable": "ما قدرناش نقراو الرابط. ارجع لخرائط قوقل وشارك المكان مرة أخرى.",
+  "formOpenMaps": "افتح خرائط قوقل",
+  "formShareBackHint": "ابحث على المحل في خرائط قوقل، ومن بعد: مشاركة ← أوتيفور",
+  "formPlaceShared": "وصل الموقع من خرائط قوقل"
 }

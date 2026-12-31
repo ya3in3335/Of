@@ -865,6 +865,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   String get formPlaceSearchFilled => 'Address and map point filled from the result';
 
+
+
+  @override
+
+
+  String get shareLinkUnreadable => 'That link could not be read. Share the place from Google Maps again.';
+
+
+
+  @override
+
+
+  String get formOpenMaps => 'Open Google Maps';
+
+
+
+  @override
+
+
+  String get formShareBackHint => 'Find the shop in Google Maps, then Share → OUTIFOR';
+
+
+
+  @override
+
+
+  String get formPlaceShared => 'Location received from Google Maps';
+
   @override
   String get pickerNoAddressFound => 'No address found. Move the map manually.';
 

@@ -312,3 +312,24 @@ a month; a search fires at most once every 600 ms of typing and only from the
 customer form or the map picker, so a directory of this size stays inside the
 free allowance. Set a budget alert on the billing account anyway, and keep the
 key restricted to the Places API so a leak cannot be spent on anything else.
+
+## Sharing a place from Google Maps (no key, no billing)
+
+Google Maps cannot hand a chosen place back to another app, but every place
+has a Share button, and OUTIFOR now appears in that sheet. The flow:
+
+1. In the customer form, tap **Open Google Maps** (or open Maps yourself).
+2. Search the shop by name and open it.
+3. **Share → OUTIFOR.**
+4. The app opens the customer form with the pin already dropped and the
+   business name filled; the wilaya and the commune come from a free
+   OpenStreetMap reverse lookup.
+
+This path costs nothing and needs no Google account, no API key and no card.
+It is the one to rely on when the Places key above is not set up.
+
+One caveat worth knowing: the shared link's format is Google's own and is not
+a published API. It has been stable for years, and the parser understands four
+shapes, but if Google changes it the fix is in
+`lib/data/services/shared_place_service.dart` — `pointIn` and `nameInUrl`,
+both covered by `test/unit/shared_place_test.dart`.

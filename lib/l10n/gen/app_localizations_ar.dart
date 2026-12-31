@@ -865,6 +865,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   String get formPlaceSearchFilled => 'تم ملء العنوان والموقع من نتيجة البحث';
 
+
+
+  @override
+
+
+  String get shareLinkUnreadable => 'ما قدرناش نقراو الرابط. ارجع لخرائط قوقل وشارك المكان مرة أخرى.';
+
+
+
+  @override
+
+
+  String get formOpenMaps => 'افتح خرائط قوقل';
+
+
+
+  @override
+
+
+  String get formShareBackHint => 'ابحث على المحل في خرائط قوقل، ومن بعد: مشاركة ← أوتيفور';
+
+
+
+  @override
+
+
+  String get formPlaceShared => 'وصل الموقع من خرائط قوقل';
+
   @override
   String get pickerNoAddressFound =>
       'لم يتم العثور على عنوان. حرّك الخريطة يدويًا.';

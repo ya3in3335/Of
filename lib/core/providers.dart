@@ -9,6 +9,7 @@ import '../data/repositories/customer_repository.dart';
 import '../data/services/geo_services.dart';
 import '../data/services/launcher_service.dart';
 import '../data/services/local_cache.dart';
+import '../data/services/shared_place_service.dart';
 
 /// Overridden in main() once Supabase is initialised.
 final supabaseClientProvider = Provider<SupabaseClient>((ref) => throw UnimplementedError('Supabase not initialised'));
@@ -28,6 +29,12 @@ final localCacheProvider = Provider((ref) => LocalCacheService());
 final launcherProvider = Provider((ref) => const LauncherService());
 final geocodingProvider = Provider((ref) => GeocodingService(supabase: ref.watch(supabaseClientProvider)));
 final locationServiceProvider = Provider((ref) => const LocationService());
+final sharedPlaceServiceProvider = Provider((ref) => SharedPlaceService());
+
+/// A place shared in from Google Maps, waiting for the customer form to pick
+/// it up. Held here rather than passed through the router so a share that
+/// arrives while the form is already open lands in it too.
+final pendingSharedPlaceProvider = StateProvider<SharedPlace?>((ref) => null);
 
 /// Network interface availability. `true` does not guarantee the server is
 /// reachable; requests still handle failures and report them.

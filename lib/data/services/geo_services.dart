@@ -98,6 +98,42 @@ class GeocodingService {
     }
   }
 
+  /// The address at a point, for filling the wilaya and the commune after a
+  /// place is shared in from Google Maps. OpenStreetMap is enough here: the
+  /// point is already exact, only the administrative names are missing, and
+  /// those it does know. Returns null rather than throwing — a missing name
+  /// must never block saving a customer.
+  Future<GeocodingResult?> reverse(LatLng point, {String language = 'fr'}) async {
+    final uri = Uri.parse('${AppConfig.geocodingUrl}/reverse').replace(
+      queryParameters: {
+        'lat': point.latitude.toString(),
+        'lon': point.longitude.toString(),
+        'format': 'jsonv2',
+        'addressdetails': '1',
+        'zoom': '16',
+        'accept-language': language,
+      },
+    );
+    try {
+      final response = await _client
+          .get(uri, headers: {'User-Agent': '${AppConfig.userAgentPackage} (customer directory)'})
+          .timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200) return null;
+      final m = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final address = (m['address'] as Map?)?.cast<String, dynamic>() ?? const {};
+      final road = (address['road'] ?? address['neighbourhood'] ?? address['suburb']) as String?;
+      return GeocodingResult(
+        label: m['display_name'] as String? ?? '',
+        point: point,
+        commune: (address['town'] ?? address['city'] ?? address['village'] ?? address['municipality']) as String?,
+        wilaya: (address['state'] ?? address['province']) as String?,
+        address: road,
+      );
+    } on Exception {
+      return null;
+    }
+  }
+
   Future<List<GeocodingResult>> _searchNominatim(String text, {required String language}) async {
     final uri = Uri.parse('${AppConfig.geocodingUrl}/search').replace(
       queryParameters: {

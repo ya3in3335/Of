@@ -10,6 +10,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'domain/directory_controller.dart';
 import 'features/auth/auth_controller.dart';
+import 'shared/widgets/share_intake.dart';
 import 'shared/widgets/update_gate.dart';
 
 class OutiforApp extends ConsumerStatefulWidget {
@@ -71,15 +72,17 @@ class _OutiforAppState extends ConsumerState<OutiforApp> with WidgetsBindingObse
           data: AppTheme.light(arabic: arabic),
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
-            child: UpdateGate(
-              child: AppConfig.demoMode
-                  ? Banner(
-                      message: context.l10n.demoRibbon,
-                      location: BannerLocation.topEnd,
-                      color: const Color(0xFFED1A2D),
-                      child: child!,
-                    )
-                  : child!,
+            child: ShareIntake(
+              child: UpdateGate(
+                child: AppConfig.demoMode
+                    ? Banner(
+                        message: context.l10n.demoRibbon,
+                        location: BannerLocation.topEnd,
+                        color: const Color(0xFFED1A2D),
+                        child: child!,
+                      )
+                    : child!,
+              ),
             ),
           ),
         );

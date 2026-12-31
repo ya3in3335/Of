@@ -437,5 +437,9 @@
   "routeHoursMinutes": "{hours} h {minutes}",
   "formPlaceSearch": "Rechercher le commerce",
   "formPlaceSearchHint": "Nom du commerce ou adresse — recherche dans Google Maps",
-  "formPlaceSearchFilled": "L'adresse et le point ont été remplis depuis le résultat"
+  "formPlaceSearchFilled": "L'adresse et le point ont été remplis depuis le résultat",
+  "shareLinkUnreadable": "Lien illisible. Reviens à Google Maps et partage le lieu à nouveau.",
+  "formOpenMaps": "Ouvrir Google Maps",
+  "formShareBackHint": "Cherche le commerce dans Google Maps, puis : Partager → OUTIFOR",
+  "formPlaceShared": "Position reçue depuis Google Maps"
 }
