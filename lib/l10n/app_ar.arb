@@ -434,5 +434,8 @@
   "routeOpenExternal": "افتح في الخرائط",
   "routeMinutes": "{count} دقيقة",
   "routeHours": "{count} ساعة",
-  "routeHoursMinutes": "{hours} سا {minutes} د"
+  "routeHoursMinutes": "{hours} سا {minutes} د",
+  "formPlaceSearch": "ابحث عن المحل",
+  "formPlaceSearchHint": "اسم المحل أو العنوان — يبحث في خرائط قوقل",
+  "formPlaceSearchFilled": "تم ملء العنوان والموقع من نتيجة البحث"
 }

@@ -26,7 +26,7 @@ final settingsRepositoryProvider = Provider((ref) => SettingsRepository(ref.watc
 
 final localCacheProvider = Provider((ref) => LocalCacheService());
 final launcherProvider = Provider((ref) => const LauncherService());
-final geocodingProvider = Provider((ref) => GeocodingService());
+final geocodingProvider = Provider((ref) => GeocodingService(supabase: ref.watch(supabaseClientProvider)));
 final locationServiceProvider = Provider((ref) => const LocationService());
 
 /// Network interface availability. `true` does not guarantee the server is

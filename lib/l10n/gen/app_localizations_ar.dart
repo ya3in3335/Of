@@ -850,6 +850,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pickerSearchHint => 'ابحث عن عنوان أو مكان';
 
+
+  @override
+
+  String get formPlaceSearch => 'ابحث عن المحل';
+
+
+  @override
+
+  String get formPlaceSearchHint => 'اسم المحل أو العنوان — يبحث في خرائط قوقل';
+
+
+  @override
+
+  String get formPlaceSearchFilled => 'تم ملء العنوان والموقع من نتيجة البحث';
+
   @override
   String get pickerNoAddressFound =>
       'لم يتم العثور على عنوان. حرّك الخريطة يدويًا.';

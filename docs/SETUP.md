@@ -278,3 +278,37 @@ show a deactivated account being refused; it has no button, type it in.
 The GitHub Actions workflow builds this demo APK on every run as well
 (`outifor-demo.apk`, artifact `outifor-demo-apk`), so it needs no secrets.
 Never distribute a demo build as the production app.
+
+## Searching for a shop by name (Google Places)
+
+The address card and the map picker search Google Places first, so a customer
+who listed their shop is found by the name the admin already has in front of
+them. Without the key below the app still works: it falls back to the
+OpenStreetMap search, which finds streets and towns but very few shops.
+
+The key never ships in the APK — an APK can be unzipped, and a leaked Maps key
+is billed to whoever owns it. It lives in a Supabase secret, and the app calls
+the `places` Edge Function, which only answers a signed-in, active user.
+
+1. Google Cloud console → create a project → **Enable** the *Places API (New)*.
+2. APIs & Services → Credentials → **Create credentials → API key**.
+3. Open the key → **API restrictions → Restrict key → Places API (New)**.
+   Leave the application restriction as *None*: the call comes from Supabase,
+   not from a phone, so an Android restriction would block it.
+4. Put the key in Supabase and deploy the function:
+
+   ```bash
+   supabase secrets set GOOGLE_MAPS_API_KEY='the-key' --project-ref "$REF"
+   supabase functions deploy places --project-ref "$REF"
+   ```
+
+5. Nothing to rebuild. Open the app, add a customer, and type a shop name.
+
+### What it costs
+
+Google replaced the old $200 monthly credit with a free monthly allowance per
+API. Text Search sits in the Pro tier, which carries a few thousand free calls
+a month; a search fires at most once every 600 ms of typing and only from the
+customer form or the map picker, so a directory of this size stays inside the
+free allowance. Set a budget alert on the billing account anyway, and keep the
+key restricted to the Places API so a leak cannot be spent on anything else.

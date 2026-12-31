@@ -814,5 +814,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "formPlaceSearch": "Find the shop",
+  "formPlaceSearchHint": "Shop name or address — searches Google Maps",
+  "formPlaceSearchFilled": "Address and map point filled from the result"
 }

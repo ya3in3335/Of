@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:outifor/core/update_service.dart';
 import 'package:outifor/core/router/app_router.dart';
+import 'package:outifor/core/utils/algeria.dart';
 import 'package:outifor/core/utils/validators.dart';
 import 'package:outifor/data/models/profile.dart';
 import 'package:outifor/data/repositories/auth_repository.dart';
@@ -205,6 +206,22 @@ void main() {
       int b(String v) => UpdateService.buildFromVersion(v)!;
       expect(b('2.0.0'), greaterThan(b('1.0.9')));
       expect(b('1.1.0'), greaterThan(b('1.0.99')));
+    });
+  });
+
+  group('wilaya matching', () {
+    // Geocoders answer with their own wording; the form still has to land on
+    // the entry the directory filters by.
+    test('geocoder wording maps onto the canonical list', () {
+      expect(matchWilaya('Ghardaia Province'), 'Ghardaïa');
+      expect(matchWilaya('Wilaya de Blida'), 'Blida');
+      expect(matchWilaya('  alger '), 'Alger');
+      expect(matchWilaya('Oran'), 'Oran');
+    });
+
+    test('an unknown name is left to the caller', () {
+      expect(matchWilaya('Casablanca'), isNull);
+      expect(matchWilaya('   '), isNull);
     });
   });
 }

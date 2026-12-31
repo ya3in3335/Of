@@ -859,6 +859,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pickerSearchHint => 'Chercher une adresse ou un lieu';
 
+
+  @override
+
+  String get formPlaceSearch => 'Rechercher le commerce';
+
+
+  @override
+
+  String get formPlaceSearchHint => 'Nom du commerce ou adresse — recherche dans Google Maps';
+
+
+  @override
+
+  String get formPlaceSearchFilled => 'L\'adresse et le point ont été remplis depuis le résultat';
+
   @override
   String get pickerNoAddressFound =>
       'Aucune adresse trouvée. Déplacez la carte manuellement.';

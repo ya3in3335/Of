@@ -1618,6 +1618,12 @@ abstract class AppLocalizations {
   /// **'Search an address or place'**
   String get pickerSearchHint;
 
+  String get formPlaceSearch;
+
+  String get formPlaceSearchHint;
+
+  String get formPlaceSearchFilled;
+
   /// No description provided for @pickerNoAddressFound.
   ///
   /// In en, this message translates to:

@@ -3,27 +3,102 @@ import 'dart:convert';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_config.dart';
 
 class GeocodingResult {
-  const GeocodingResult({required this.label, required this.point, this.commune, this.wilaya});
+  const GeocodingResult({
+    required this.label,
+    required this.point,
+    this.commune,
+    this.wilaya,
+    this.name,
+    this.address,
+    this.kind,
+    this.fromPlaces = false,
+  });
+
   final String label;
   final LatLng point;
   final String? commune;
   final String? wilaya;
+
+  /// The shop's own name, when the result came from Google Places. A customer
+  /// who listed their shop is found by that name, which is what people type.
+  final String? name;
+
+  /// The street line, without the name.
+  final String? address;
+
+  /// "Quincaillerie", "Restaurant"… shown under the name to tell two shops apart.
+  final String? kind;
+
+  final bool fromPlaces;
 }
 
-/// Address search through a Nominatim-compatible API. Only the text typed by
-/// the admin is sent; no customer identity leaves the app.
+/// Place and address search. Only the text typed by the user is sent; no
+/// customer identity leaves the app.
+///
+/// Google Places first, through the `places` Edge Function, because the shops
+/// this directory is full of are listed there under their own name and are
+/// almost never in OpenStreetMap. Nominatim stays as the fallback, so search
+/// keeps working before the Google key is set and if the function is down.
 class GeocodingService {
-  GeocodingService({http.Client? client}) : _client = client ?? http.Client();
+  GeocodingService({http.Client? client, SupabaseClient? supabase})
+    : _client = client ?? http.Client(),
+      _supabase = supabase;
 
   final http.Client _client;
+  final SupabaseClient? _supabase;
 
-  Future<List<GeocodingResult>> search(String query, {String language = 'fr'}) async {
+  Future<List<GeocodingResult>> search(String query, {String language = 'fr', LatLng? near}) async {
     final text = query.trim();
     if (text.length < 3) return const [];
+    final places = await _searchPlaces(text, language: language, near: near);
+    if (places != null && places.isNotEmpty) return places;
+    return _searchNominatim(text, language: language);
+  }
+
+  /// null when Places is unavailable (no key, no session, any error), which
+  /// tells [search] to fall back rather than show the user an error.
+  Future<List<GeocodingResult>?> _searchPlaces(String text, {required String language, LatLng? near}) async {
+    final supabase = _supabase;
+    if (supabase == null || supabase.auth.currentSession == null) return null;
+    try {
+      final response = await supabase.functions.invoke(
+        'places',
+        body: {
+          'q': text,
+          'lang': language,
+          if (near != null) 'lat': near.latitude,
+          if (near != null) 'lng': near.longitude,
+        },
+      );
+      final data = response.data;
+      if (data is! Map) return null;
+      if (data['configured'] != true) return null;
+      final raw = (data['results'] as List?) ?? const [];
+      return raw.cast<Map<String, dynamic>>().map((m) {
+        final name = m['name'] as String?;
+        final address = m['address'] as String?;
+        return GeocodingResult(
+          label: [name, address].where((s) => s != null && s.trim().isNotEmpty).join(' — '),
+          point: LatLng((m['lat'] as num).toDouble(), (m['lng'] as num).toDouble()),
+          commune: m['commune'] as String?,
+          wilaya: m['wilaya'] as String?,
+          name: name,
+          address: address,
+          kind: m['kind'] as String?,
+          fromPlaces: true,
+        );
+      }).toList();
+    } on Exception {
+      return null;
+    }
+  }
+
+  Future<List<GeocodingResult>> _searchNominatim(String text, {required String language}) async {
     final uri = Uri.parse('${AppConfig.geocodingUrl}/search').replace(
       queryParameters: {
         'q': text,

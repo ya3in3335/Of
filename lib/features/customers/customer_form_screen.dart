@@ -16,6 +16,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/text_normalizer.dart';
 import '../../core/utils/validators.dart';
 import '../../data/models/customer.dart';
+import '../../data/services/geo_services.dart';
 import '../../domain/directory_controller.dart';
 import '../../shared/widgets/buttons.dart';
 import '../../shared/widgets/common.dart';
@@ -286,6 +287,27 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     return result ?? false;
   }
 
+  /// A result chosen from search fills the address and drops the pin in one
+  /// go: the whole point is that nobody retypes what Google already knows.
+  void _applyPlace(GeocodingResult place) {
+    setState(() {
+      _point = place.point;
+      _dirty = true;
+      if (place.wilaya != null && place.wilaya!.trim().isNotEmpty) {
+        _wilaya.text = matchWilaya(place.wilaya!) ?? place.wilaya!.trim();
+      }
+      if (place.commune != null && place.commune!.trim().isNotEmpty) {
+        _commune.text = place.commune!.trim();
+      }
+      final line = place.address ?? place.label;
+      if (line.trim().isNotEmpty) _address.text = line.trim();
+      if (_business.text.trim().isEmpty && place.name != null && place.name!.trim().isNotEmpty) {
+        _business.text = place.name!.trim();
+      }
+    });
+    showToast(context, context.l10n.formPlaceSearchFilled);
+  }
+
   Future<void> _pickLocation() async {
     final picked = await LocationPickerScreen.open(
       context,
@@ -297,6 +319,9 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       _point = picked.point;
       _dirty = true;
       if (_commune.text.trim().isEmpty && picked.commune != null) _commune.text = picked.commune!;
+      if (_wilaya.text.trim().isEmpty && picked.wilaya != null) {
+        _wilaya.text = matchWilaya(picked.wilaya!) ?? picked.wilaya!.trim();
+      }
     });
   }
 
@@ -478,6 +503,8 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 title: l10n.formAddress,
                 child: Column(
                   children: [
+                    _PlaceSearchField(onPicked: _applyPlace),
+                    const SizedBox(height: Space.sm),
                     _WilayaField(
                       controller: _wilaya,
                       label: '${l10n.fieldWilaya} *',
@@ -681,6 +708,153 @@ class _PhoneField extends StatelessWidget {
         prefixIcon: Icon(icon),
       ),
       validator: validator,
+    );
+  }
+}
+
+
+/// Searches Google Places through the `places` Edge Function, and falls back
+/// to OpenStreetMap when that is not configured. A customer who listed their
+/// shop is found by its name, which is what the admin has in front of them.
+class _PlaceSearchField extends ConsumerStatefulWidget {
+  const _PlaceSearchField({required this.onPicked});
+
+  final void Function(GeocodingResult) onPicked;
+
+  @override
+  ConsumerState<_PlaceSearchField> createState() => _PlaceSearchFieldState();
+}
+
+class _PlaceSearchFieldState extends ConsumerState<_PlaceSearchField> {
+  final _controller = TextEditingController();
+  Timer? _debounce;
+  bool _searching = false;
+  List<GeocodingResult> _results = const [];
+  String? _error;
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String q) {
+    _debounce?.cancel();
+    if (q.trim().length < 3) {
+      setState(() {
+        _results = const [];
+        _error = null;
+      });
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 600), () => _run(q));
+  }
+
+  Future<void> _run(String q) async {
+    setState(() {
+      _searching = true;
+      _error = null;
+    });
+    try {
+      final results = await ref.read(geocodingProvider).search(q, language: context.languageCode);
+      if (!mounted) return;
+      setState(() {
+        _results = results;
+        _error = results.isEmpty ? context.l10n.pickerNoAddressFound : null;
+      });
+    } on Exception {
+      if (mounted) setState(() => _error = context.l10n.pickerSearchFailed);
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
+  void _choose(GeocodingResult r) {
+    FocusScope.of(context).unfocus();
+    widget.onPicked(r);
+    setState(() {
+      _results = const [];
+      _error = null;
+      _controller.clear();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _controller,
+          onChanged: _onChanged,
+          textInputAction: TextInputAction.search,
+          onSubmitted: _run,
+          decoration: InputDecoration(
+            labelText: l10n.formPlaceSearch,
+            hintText: l10n.formPlaceSearchHint,
+            prefixIcon: const Icon(Icons.travel_explore_rounded),
+            suffixIcon: _searching
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                  )
+                : (_controller.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _controller.clear();
+                            _onChanged('');
+                          },
+                        )),
+          ),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.xs),
+            child: Text(_error!, style: text.bodySmall),
+          ),
+        if (_results.isNotEmpty)
+          Container(
+            margin: const EdgeInsets.only(top: Space.xs),
+            constraints: const BoxConstraints(maxHeight: 260),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: Radii.field,
+              boxShadow: Shadows.floating,
+            ),
+            child: ListView.separated(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero,
+              itemCount: _results.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, i) {
+                final r = _results[i];
+                return ListTile(
+                  leading: Icon(
+                    r.fromPlaces ? Icons.storefront_rounded : Icons.place_outlined,
+                    color: r.fromPlaces ? AppColors.blue : null,
+                  ),
+                  title: Text(
+                    r.name ?? r.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    [r.kind, r.address ?? r.label].where((s) => s != null && s.trim().isNotEmpty).join(' \u00b7 '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () => _choose(r),
+                );
+              },
+            ),
+          ),
+      ],
     );
   }
 }

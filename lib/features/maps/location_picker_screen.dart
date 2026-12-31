@@ -86,8 +86,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       });
       return;
     }
-    // Nominatim usage policy: at most one request per second.
-    _debounce = Timer(const Duration(milliseconds: 900), () => _runSearch(q));
+    // Short enough to feel live, long enough to stay inside Nominatim's
+    // one-request-per-second policy when Places is not configured.
+    _debounce = Timer(const Duration(milliseconds: 600), () => _runSearch(q));
   }
 
   Future<void> _runSearch(String q) async {
@@ -96,7 +97,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       _searchError = null;
     });
     try {
-      final results = await ref.read(geocodingProvider).search(q, language: context.languageCode);
+      final results = await ref
+          .read(geocodingProvider)
+          .search(q, language: context.languageCode, near: _center);
       if (!mounted) return;
       setState(() {
         _results = results;
@@ -333,8 +336,23 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                             itemCount: _results.length,
                             separatorBuilder: (_, _) => const Divider(),
                             itemBuilder: (context, i) => ListTile(
-                              leading: const Icon(Icons.place_outlined),
-                              title: Text(_results[i].label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              leading: Icon(
+                                _results[i].fromPlaces ? Icons.storefront_rounded : Icons.place_outlined,
+                                color: _results[i].fromPlaces ? AppColors.blue : null,
+                              ),
+                              title: Text(
+                                _results[i].name ?? _results[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              subtitle: Text(
+                                [_results[i].kind, _results[i].address ?? _results[i].label]
+                                    .where((s) => s != null && s.trim().isNotEmpty)
+                                    .join(' · '),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                               onTap: () {
                                 FocusScope.of(context).unfocus();
                                 final r = _results[i];

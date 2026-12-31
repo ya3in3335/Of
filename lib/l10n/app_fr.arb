@@ -434,5 +434,8 @@
   "routeOpenExternal": "Ouvrir dans Maps",
   "routeMinutes": "{count} min",
   "routeHours": "{count} h",
-  "routeHoursMinutes": "{hours} h {minutes}"
+  "routeHoursMinutes": "{hours} h {minutes}",
+  "formPlaceSearch": "Rechercher le commerce",
+  "formPlaceSearchHint": "Nom du commerce ou adresse — recherche dans Google Maps",
+  "formPlaceSearchFilled": "L'adresse et le point ont été remplis depuis le résultat"
 }
