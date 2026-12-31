@@ -55,7 +55,7 @@ class _ShareIntakeState extends ConsumerState<ShareIntake> {
       }
       return;
     }
-    ref.read(pendingSharedPlaceProvider.notifier).state = place;
+    ref.read(pendingSharedPlaceProvider.notifier).put(place);
 
     final router = ref.read(routerProvider);
     final here = router.routerDelegate.currentConfiguration.uri.path;

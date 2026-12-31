@@ -34,7 +34,14 @@ final sharedPlaceServiceProvider = Provider((ref) => SharedPlaceService());
 /// A place shared in from Google Maps, waiting for the customer form to pick
 /// it up. Held here rather than passed through the router so a share that
 /// arrives while the form is already open lands in it too.
-final pendingSharedPlaceProvider = StateProvider<SharedPlace?>((ref) => null);
+class PendingSharedPlace extends Notifier<SharedPlace?> {
+  @override
+  SharedPlace? build() => null;
+
+  void put(SharedPlace? place) => state = place;
+}
+
+final pendingSharedPlaceProvider = NotifierProvider<PendingSharedPlace, SharedPlace?>(PendingSharedPlace.new);
 
 /// Network interface availability. `true` does not guarantee the server is
 /// reachable; requests still handle failures and report them.

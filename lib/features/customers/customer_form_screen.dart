@@ -76,7 +76,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final shared = ref.read(pendingSharedPlaceProvider);
       if (shared != null) {
-        ref.read(pendingSharedPlaceProvider.notifier).state = null;
+        ref.read(pendingSharedPlaceProvider.notifier).put(null);
         _applySharedPlace(shared);
       }
     });
@@ -396,7 +396,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
     // user never loses what they have already typed.
     ref.listen(pendingSharedPlaceProvider, (_, next) {
       if (next == null) return;
-      ref.read(pendingSharedPlaceProvider.notifier).state = null;
+      ref.read(pendingSharedPlaceProvider.notifier).put(null);
       _applySharedPlace(next);
     });
     final l10n = context.l10n;
