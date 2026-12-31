@@ -104,7 +104,7 @@ class SharedPlaceService {
     return null;
   }
 
-  /// The place name Maps puts in the path: /maps/place/<name>/@…
+  /// The place name Maps puts in the path: `/maps/place/<name>/@…`
   static String? nameInUrl(String url) {
     final i = url.indexOf('/place/');
     if (i < 0) return null;
