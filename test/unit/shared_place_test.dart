@@ -53,4 +53,30 @@ void main() {
       expect(SharedPlaceService.nameInUrl('https://www.google.com/maps/@36.48,2.83,17z'), isNull);
     });
   });
+
+  group('more shapes', () {
+    test('reads a pin whose exclamation marks were percent-encoded', () {
+      // A link that travelled through another app can arrive encoded.
+      const url = 'https://www.google.com/maps/place/Shop/data=%213m1%214b1%213d36.4812345%214d2.8301234';
+      final point = SharedPlaceService.pointIn(url);
+      expect(point!.latitude, closeTo(36.4812345, 1e-7));
+      expect(point.longitude, closeTo(2.8301234, 1e-7));
+    });
+
+    test('reads coordinates out of a page body', () {
+      expect(
+        SharedPlaceService.pointIn('{"latitude":36.4812,"longitude":2.8301}')!.latitude,
+        closeTo(36.4812, 1e-6),
+      );
+      expect(
+        SharedPlaceService.pointIn('[null,null,35.6971,-0.6308]')!.longitude,
+        closeTo(-0.6308, 1e-6),
+      );
+    });
+
+    test('refuses an impossible or empty point', () {
+      expect(SharedPlaceService.pointIn('https://maps.google.com/?q=0,0'), isNull);
+      expect(SharedPlaceService.pointIn('https://maps.google.com/?q=200.5,2.0'), isNull);
+    });
+  });
 }

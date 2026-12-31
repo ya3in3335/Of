@@ -23,9 +23,10 @@ class SharedPlace {
 /// user searches in Maps, taps Share, picks OUTIFOR, and the link that arrives
 /// pins the exact spot. It costs nothing and needs no API key.
 ///
-/// The link format is Google's own and is not a published API, so parsing is
-/// deliberately forgiving: four shapes are understood, and anything else is
-/// simply reported as unreadable rather than guessed at.
+/// The link format is Google's own and is not a published API, so the reader
+/// is deliberately forgiving: several shapes are understood, in the URL and in
+/// the page it leads to, and anything else is reported as unreadable rather
+/// than guessed at.
 class SharedPlaceService {
   SharedPlaceService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -47,6 +48,7 @@ class SharedPlaceService {
   }
 
   /// Text shared while the app is running.
+  ///
   /// Errors are swallowed: on a platform with no such channel the app simply
   /// never receives a share, which is not a failure worth surfacing.
   Stream<String> get incoming => _events
@@ -66,9 +68,9 @@ class SharedPlaceService {
       final isMaps =
           host == 'maps.app.goo.gl' ||
           host == 'goo.gl' ||
+          host == 'maps.google.com' ||
           host.endsWith('google.com') ||
-          host.endsWith('google.dz') ||
-          host == 'maps.google.com';
+          host.endsWith('google.dz');
       if (isMaps) return uri;
     }
     return null;
@@ -78,32 +80,60 @@ class SharedPlaceService {
   static String? _nameFromText(String text) {
     for (final line in text.split('\n')) {
       final t = line.trim();
-      if (t.isEmpty) continue;
-      if (t.startsWith('http')) continue;
-      // Maps writes the place name first and the address second; the name is
-      // the useful one, and an address line is recognisable by its commas.
+      if (t.isEmpty || t.startsWith('http')) continue;
       return t.length > 120 ? t.substring(0, 120) : t;
     }
     return null;
   }
 
-  static final _pin = RegExp(r'!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)');
-  static final _at = RegExp(r'/@(-?\d+\.\d+),(-?\d+\.\d+)');
-  static final _pair = RegExp(r'^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$');
+  // Google writes the chosen place as !3d<lat>!4d<lng>; the ! survives as %21
+  // when the link has been encoded on its way through another app.
+  static final _pin = RegExp(r'(?:!|%21)3d(-?\d+\.\d+)(?:!|%21)4d(-?\d+\.\d+)');
+  static final _at = RegExp(r'@(-?\d+\.\d+),(-?\d+\.\d+)');
+  static final _pair = RegExp(r'(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)');
+  // Shapes that only ever turn up inside the page body.
+  static final _json = RegExp(r'"latitude"\s*:\s*(-?\d+\.\d+)\s*,\s*"longitude"\s*:\s*(-?\d+\.\d+)');
+  static final _array = RegExp(r'\[null,null,(-?\d+\.\d+),(-?\d+\.\d+)\]');
+
+  static LatLng? _valid(String lat, String lng) {
+    final a = double.tryParse(lat);
+    final b = double.tryParse(lng);
+    if (a == null || b == null) return null;
+    if (a.abs() > 90 || b.abs() > 180) return null;
+    if (a == 0 && b == 0) return null;
+    return LatLng(a, b);
+  }
 
   /// Coordinates written anywhere in [source] — a URL or a page body.
+  ///
+  /// Order matters: the pinned place first, the map's centre only as a last
+  /// resort, because the centre can sit a street away from the shop.
   static LatLng? pointIn(String source) {
-    final pin = _pin.firstMatch(source);
-    if (pin != null) return LatLng(double.parse(pin.group(1)!), double.parse(pin.group(2)!));
-    final at = _at.firstMatch(source);
-    if (at != null) return LatLng(double.parse(at.group(1)!), double.parse(at.group(2)!));
-    final uri = Uri.tryParse(source.trim());
-    if (uri != null) {
-      for (final key in const ['q', 'query', 'destination', 'll', 'center']) {
+    final texts = <String>[source];
+    try {
+      final decoded = Uri.decodeFull(source);
+      if (decoded != source) texts.add(decoded);
+    } on ArgumentError {
+      // Not valid percent-encoding; the raw text is all there is.
+    }
+    for (final re in [_pin, _json, _array, _at]) {
+      for (final text in texts) {
+        final m = re.firstMatch(text);
+        if (m == null) continue;
+        final point = _valid(m.group(1)!, m.group(2)!);
+        if (point != null) return point;
+      }
+    }
+    for (final text in texts) {
+      final uri = Uri.tryParse(text.trim());
+      if (uri == null) continue;
+      for (final key in const ['q', 'query', 'destination', 'daddr', 'll', 'center', 'sll', 'viewpoint']) {
         final value = uri.queryParameters[key];
         if (value == null) continue;
         final m = _pair.firstMatch(value);
-        if (m != null) return LatLng(double.parse(m.group(1)!), double.parse(m.group(2)!));
+        if (m == null) continue;
+        final point = _valid(m.group(1)!, m.group(2)!);
+        if (point != null) return point;
       }
     }
     return null;
@@ -116,57 +146,105 @@ class SharedPlaceService {
     var rest = url.substring(i + 7);
     final end = rest.indexOf('/');
     if (end >= 0) rest = rest.substring(0, end);
-    if (rest.isEmpty) return null;
+    if (rest.isEmpty || rest.startsWith('@')) return null;
     try {
-      return Uri.decodeComponent(rest.replaceAll('+', ' ')).trim();
+      final name = Uri.decodeComponent(rest.replaceAll('+', ' ')).trim();
+      return name.isEmpty ? null : name;
     } on FormatException {
       return null;
     }
   }
 
-  /// Reads a share: finds the link, expands it if it is a short one, and
-  /// pulls out the point and the name. null when the text holds no Maps link
-  /// or the link carries no coordinates.
+  static final _metaRedirect = RegExp(
+    '<meta[^>]+http-equiv=["\']?refresh["\']?[^>]+content=["\'][^"\']*url=([^"\'>]+)',
+    caseSensitive: false,
+  );
+  static final _scriptRedirect = RegExp('location(?:\\.href)?\\s*=\\s*["\']([^"\']+)["\']');
+  static final _title = RegExp('<title>([^<]{1,160})</title>', caseSensitive: false);
+
+  /// The page title, minus the "- Google Maps" tail.
+  static String? _nameInBody(String body) {
+    final m = _title.firstMatch(body);
+    if (m == null) return null;
+    final raw = m.group(1)!.replaceAll(RegExp(r'\s*[-\u2013]\s*Google Maps\s*$'), '').trim();
+    return raw.isEmpty ? null : raw;
+  }
+
+  /// Reads a share: finds the link, expands it if it is a short one, and pulls
+  /// out the point and the name. null when the text holds no Maps link or the
+  /// link leads to no coordinates.
   Future<SharedPlace?> resolve(String text) async {
+    try {
+      return await _resolve(text);
+    } on Object {
+      // The caller tells the user the share could not be read; nothing here
+      // is worth bringing the app down for.
+      return null;
+    }
+  }
+
+  Future<SharedPlace?> _resolve(String text) async {
     final link = mapsLinkIn(text);
     if (link == null) return null;
 
     final fallbackName = _nameFromText(text);
     var current = link;
 
-    // Short links redirect to the long one that carries the coordinates.
-    for (var hop = 0; hop < 5; hop++) {
-      final direct = pointIn(current.toString());
+    // A short link redirects, sometimes more than once, to the long URL that
+    // carries the coordinates. A consent page counts as a hop too.
+    for (var hop = 0; hop < 8; hop++) {
+      final url = current.toString();
+      final direct = pointIn(url);
       if (direct != null) {
+        return SharedPlace(point: direct, name: nameInUrl(url) ?? fallbackName, rawText: text);
+      }
+
+      // Google's consent page carries the real destination with it.
+      final onward = current.queryParameters['continue'];
+      if (current.host.contains('consent.google') && onward != null) {
+        final next = Uri.tryParse(onward);
+        if (next != null) {
+          current = next;
+          continue;
+        }
+      }
+
+      final request = http.Request('GET', current)..followRedirects = false;
+      request.headers.addAll({
+        'User-Agent':
+            'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml',
+        'Accept-Language': 'ar,fr;q=0.8,en;q=0.6',
+      });
+      final response = await _client.send(request).timeout(const Duration(seconds: 15));
+
+      final location = response.headers['location'];
+      if (response.statusCode >= 300 && response.statusCode < 400 && location != null) {
+        await response.stream.drain<void>();
+        current = current.resolve(location);
+        continue;
+      }
+
+      final body = await response.stream.bytesToString();
+      final inBody = pointIn(body);
+      if (inBody != null) {
         return SharedPlace(
-          point: direct,
-          name: nameInUrl(current.toString()) ?? fallbackName,
+          point: inBody,
+          name: nameInUrl(url) ?? _nameInBody(body) ?? fallbackName,
           rawText: text,
         );
       }
-      final request = http.Request('GET', current)..followRedirects = false;
-      request.headers['User-Agent'] = 'Mozilla/5.0 (Android) OUTIFOR';
-      http.StreamedResponse response;
-      try {
-        response = await _client.send(request).timeout(const Duration(seconds: 12));
-      } on Exception {
-        return null;
+
+      // Some pages redirect with markup rather than a header.
+      final meta = _metaRedirect.firstMatch(body) ?? _scriptRedirect.firstMatch(body);
+      if (meta != null) {
+        final next = Uri.tryParse(meta.group(1)!.replaceAll('&amp;', '&'));
+        if (next != null) {
+          current = current.resolve(next.toString());
+          continue;
+        }
       }
-      final location = response.headers['location'];
-      if (response.isRedirect && location != null) {
-        current = current.resolve(location);
-        await response.stream.drain<void>();
-        continue;
-      }
-      // Last hop: the coordinates may only be in the page itself.
-      final body = await response.stream.bytesToString();
-      final inBody = pointIn(body);
-      if (inBody == null) return null;
-      return SharedPlace(
-        point: inBody,
-        name: nameInUrl(current.toString()) ?? fallbackName,
-        rawText: text,
-      );
+      return null;
     }
     return null;
   }
