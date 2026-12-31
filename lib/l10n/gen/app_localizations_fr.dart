@@ -883,6 +883,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
 
 
+
+  @override
+
+
+
+  String get shareReadingLocation => 'Lecture de la position depuis Google Maps...';
+
+
+
   @override
 
 

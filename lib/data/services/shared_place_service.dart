@@ -4,6 +4,21 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
+/// What a share turned out to be.
+///
+/// Either the point was in the link, or the link leads to a page that only
+/// writes its coordinates into the address bar once Maps' own JavaScript has
+/// run — which is what a business listing does, and is why [pageUrl] exists.
+class ReadShare {
+  const ReadShare({this.place, this.pageUrl, this.name});
+
+  final SharedPlace? place;
+  final Uri? pageUrl;
+  final String? name;
+
+  bool get needsBrowser => place == null && pageUrl != null;
+}
+
 /// A place the user picked in Google Maps and shared into OUTIFOR.
 class SharedPlace {
   const SharedPlace({required this.point, this.name, this.rawText});
@@ -173,30 +188,35 @@ class SharedPlaceService {
   /// Reads a share: finds the link, expands it if it is a short one, and pulls
   /// out the point and the name. null when the text holds no Maps link or the
   /// link leads to no coordinates.
-  Future<SharedPlace?> resolve(String text) async {
+  Future<SharedPlace?> resolve(String text) async => (await read(text)).place;
+
+  /// Reads a share: finds the link, expands it, and pulls out the point and
+  /// the name. When the page holds the point only behind JavaScript, the URL
+  /// to open comes back instead, for the caller to load in a WebView.
+  Future<ReadShare> read(String text) async {
     try {
-      return await _resolve(text);
+      return await _read(text);
     } on Object {
-      // The caller tells the user the share could not be read; nothing here
-      // is worth bringing the app down for.
-      return null;
+      return const ReadShare();
     }
   }
 
-  Future<SharedPlace?> _resolve(String text) async {
+  Future<ReadShare> _read(String text) async {
     final link = mapsLinkIn(text);
-    if (link == null) return null;
+    if (link == null) return const ReadShare();
 
     final fallbackName = _nameFromText(text);
     var current = link;
 
-    // A short link redirects, sometimes more than once, to the long URL that
-    // carries the coordinates. A consent page counts as a hop too.
+    // A short link redirects, sometimes more than once, to the long URL. A
+    // consent page counts as a hop too.
     for (var hop = 0; hop < 8; hop++) {
       final url = current.toString();
       final direct = pointIn(url);
       if (direct != null) {
-        return SharedPlace(point: direct, name: nameInUrl(url) ?? fallbackName, rawText: text);
+        return ReadShare(
+          place: SharedPlace(point: direct, name: nameInUrl(url) ?? fallbackName, rawText: text),
+        );
       }
 
       // Google's consent page carries the real destination with it.
@@ -227,12 +247,9 @@ class SharedPlaceService {
 
       final body = await response.stream.bytesToString();
       final inBody = pointIn(body);
+      final name = nameInUrl(url) ?? _nameInBody(body) ?? fallbackName;
       if (inBody != null) {
-        return SharedPlace(
-          point: inBody,
-          name: nameInUrl(url) ?? _nameInBody(body) ?? fallbackName,
-          rawText: text,
-        );
+        return ReadShare(place: SharedPlace(point: inBody, name: name, rawText: text));
       }
 
       // Some pages redirect with markup rather than a header.
@@ -244,8 +261,10 @@ class SharedPlaceService {
           continue;
         }
       }
-      return null;
+
+      // A business listing: the point exists, but only once Maps has run.
+      return ReadShare(pageUrl: current, name: name);
     }
-    return null;
+    return ReadShare(pageUrl: current, name: fallbackName);
   }
 }

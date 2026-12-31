@@ -874,6 +874,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
 
 
+
+  @override
+
+
+
+  String get shareReadingLocation => 'Reading the location from Google Maps...';
+
+
+
   @override
 
 

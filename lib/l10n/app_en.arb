@@ -821,5 +821,6 @@
   "shareLinkUnreadable": "That link could not be read. Share the place from Google Maps again.",
   "formOpenMaps": "Open Google Maps",
   "formShareBackHint": "Find the shop in Google Maps, then Share → OUTIFOR",
-  "formPlaceShared": "Location received from Google Maps"
+  "formPlaceShared": "Location received from Google Maps",
+  "shareReadingLocation": "Reading the location from Google Maps..."
 }

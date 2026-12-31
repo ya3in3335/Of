@@ -28,6 +28,11 @@ dependencies:
   # Native Android account picker: no browser, no deep link.
   google_sign_in: ^6.2.1
   url_launcher: ^6.3.3
+  # A place shared from Google Maps arrives as a short link that often carries
+  # no coordinates at all — Maps writes them into the address bar only once its
+  # own JavaScript has run. An offscreen WebView lets that happen, and is the
+  # only way to read a shop's location without a paid Places key.
+  webview_flutter: ^4.10.0
 
 dev_dependencies:
   flutter_test:

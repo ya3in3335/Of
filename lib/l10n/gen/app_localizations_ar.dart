@@ -874,6 +874,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
 
 
+
+  @override
+
+
+
+  String get shareReadingLocation => 'نقراو الموقع من خرائط قوقل...';
+
+
+
   @override
 
 

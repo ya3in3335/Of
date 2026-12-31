@@ -1628,6 +1628,10 @@ abstract class AppLocalizations {
   String get shareLinkUnreadable;
 
 
+
+  String get shareReadingLocation;
+
+
   String get formOpenMaps;
 
 
