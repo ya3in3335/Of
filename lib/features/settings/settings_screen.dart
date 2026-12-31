@@ -6,6 +6,7 @@ import '../../core/l10n_ext.dart';
 import '../../core/router/app_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
+import '../../core/update_service.dart';
 import '../../core/utils/formatters.dart';
 import '../../domain/directory_controller.dart';
 import '../../shared/widgets/common.dart';
@@ -146,7 +147,7 @@ class SettingsScreen extends ConsumerWidget {
             label: Text(l10n.actionSignOut),
           ),
           const SizedBox(height: Space.lg),
-          Center(child: Text(l10n.appVersion('1.0.0'), style: text.bodySmall)),
+          Center(child: Text(l10n.appVersion(UpdateService.installedVersion), style: text.bodySmall)),
         ],
       ),
     );

@@ -106,6 +106,17 @@ class UpdateService {
     required: j['required'] as bool? ?? false,
   );
 
+  /// What this build calls itself: 10203 -> "1.2.3".
+  ///
+  /// A build with no number was not made from a tag, runs no update check and
+  /// can never raise the update card, so it says so plainly rather than
+  /// claiming a version it does not have.
+  static String get installedVersion {
+    final build = AppConfig.buildNumber;
+    if (build <= 0) return 'dev';
+    return '${build ~/ 10000}.${(build ~/ 100) % 100}.${build % 100}';
+  }
+
   /// `1.2.3` -> 10203, the same number the workflow compiles into the APK.
   /// Reading only the last segment would make v2.0.0 look older than v1.0.9.
   static int? buildFromVersion(String name) {

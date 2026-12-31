@@ -202,6 +202,12 @@ void main() {
       expect(UpdateService.buildFromVersion('x.y.z'), isNull);
     });
 
+    test('a build says which version it is, or admits it is untagged', () {
+      // BUILD_NUMBER is 0 outside a tagged build, and such a build runs no
+      // update check at all — so it must not claim a version.
+      expect(UpdateService.installedVersion, 'dev');
+    });
+
     test('a later version always outranks an earlier one', () {
       int b(String v) => UpdateService.buildFromVersion(v)!;
       expect(b('2.0.0'), greaterThan(b('1.0.9')));
