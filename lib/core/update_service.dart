@@ -106,10 +106,20 @@ class UpdateService {
     required: j['required'] as bool? ?? false,
   );
 
+  /// `1.2.3` -> 10203, the same number the workflow compiles into the APK.
+  /// Reading only the last segment would make v2.0.0 look older than v1.0.9.
+  static int? buildFromVersion(String name) {
+    final parts = name.split('.');
+    final major = int.tryParse(parts.first.trim());
+    if (major == null) return null;
+    int part(int i) => parts.length > i ? (int.tryParse(parts[i].trim()) ?? 0) : 0;
+    return major * 10000 + part(1) * 100 + part(2);
+  }
+
   static AppUpdate? _parse(Map<String, dynamic> json) {
     final tag = (json['tag_name'] as String?)?.trim() ?? '';
     final name = tag.startsWith('v') ? tag.substring(1) : tag;
-    final build = int.tryParse(name.split('.').last);
+    final build = buildFromVersion(name);
     if (build == null) return null;
 
     final assets = (json['assets'] as List?) ?? const [];

@@ -188,7 +188,9 @@ jobs:
   release:
     name: Attach the APK to the release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, demo]
+    # Only the real APK gates a release. A hiccup in the demo build must never
+    # keep the update off people's phones.
+    needs: [build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -200,6 +202,7 @@ jobs:
           path: dist
 
       - name: Download the demo APK
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: outifor-demo-apk
@@ -211,4 +214,11 @@ jobs:
           files: |
             dist/*.apk
             dist-demo/*.apk
+          # [required] makes the in-app card impossible to dismiss, so nobody
+          # keeps working on a version that is known to be wrong. Take the line
+          # out of the release on GitHub to make an update optional.
+          body: |
+            [required]
+
+            حدّث التطبيق — النسخة القديمة ما بقاتش تخدم.
           generate_release_notes: true

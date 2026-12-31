@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:outifor/core/update_service.dart';
 import 'package:outifor/core/router/app_router.dart';
 import 'package:outifor/core/utils/validators.dart';
 import 'package:outifor/data/models/profile.dart';
@@ -185,6 +186,25 @@ void main() {
       expect(go('/customer/abc/edit', admin), isNull);
       expect(go('/employees', admin), isNull);
       expect(go('/stats', admin), isNull);
+    });
+  });
+
+  group('update build numbers', () {
+    // The workflow compiles v1.2.3 as 10203; the app must read the tag the
+    // same way, or a new major version looks older than an old patch.
+    test('a version maps to the number the workflow builds', () {
+      expect(UpdateService.buildFromVersion('1.0.1'), 10001);
+      expect(UpdateService.buildFromVersion('1.2.3'), 10203);
+      expect(UpdateService.buildFromVersion('2.0.0'), 20000);
+      expect(UpdateService.buildFromVersion('1.0'), 10000);
+      expect(UpdateService.buildFromVersion('3'), 30000);
+      expect(UpdateService.buildFromVersion('x.y.z'), isNull);
+    });
+
+    test('a later version always outranks an earlier one', () {
+      int b(String v) => UpdateService.buildFromVersion(v)!;
+      expect(b('2.0.0'), greaterThan(b('1.0.9')));
+      expect(b('1.1.0'), greaterThan(b('1.0.99')));
     });
   });
 }
