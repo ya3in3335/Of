@@ -45,14 +45,25 @@ class UpdateService {
   static const _endpoint = 'https://api.github.com/repos/${AppConfig.updateRepo}/releases/latest';
   static const _minInterval = Duration(minutes: 30);
 
+  /// Cleared on every cold start, because the service lives as long as the
+  /// process does.
+  bool _askedThisLaunch = false;
+
   Future<AppUpdate?> check({bool force = false}) async {
     // A build with no number (a local one) cannot be compared: stay quiet
     // rather than nag a developer about their own work.
     if (AppConfig.buildNumber <= 0) return null;
 
+    // Always ask once per launch. A release published between two openings
+    // must not stay invisible for half an hour — a required update is the
+    // whole reason this exists. The interval then holds for resumes, which
+    // can happen many times a minute.
+    final first = !_askedThisLaunch;
+    _askedThisLaunch = true;
+
     final lastMs = _prefs.getInt(_kLastCheck);
     final last = lastMs == null ? null : DateTime.fromMillisecondsSinceEpoch(lastMs);
-    if (!force && last != null && DateTime.now().difference(last) < _minInterval) {
+    if (!force && !first && last != null && DateTime.now().difference(last) < _minInterval) {
       return _cached();
     }
 
