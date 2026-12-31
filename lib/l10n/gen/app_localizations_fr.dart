@@ -1503,7 +1503,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateDownload => 'Télécharger';
 
   @override
-  String get updateInstallHint => 'Le téléchargement s’ouvre dans le navigateur ; ouvrez le fichier pour installer.';
+  String get updateInstallHint => 'Le téléchargement se fait dans l\'app, puis l\'installation s\'ouvre.';
+
+
+  @override
+
+  String updateDownloading(int percent) {
+
+    return 'Téléchargement $percent %';
+
+  }
+
+
+  @override
+
+  String get updateAllowInstall => 'Autorise l\'installation de mises à jour, puis appuie de nouveau.';
+
+
+  @override
+
+  String get updateDownloadFailed => 'Le téléchargement a échoué. Vérifie la connexion et réessaie.';
 
   @override
   String updateVersion(String version) {

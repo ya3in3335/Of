@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,6 +92,47 @@ class UpdateService {
     }
   }
 
+  static const _installChannel = MethodChannel('dz.outifor/share');
+
+  /// Downloads the release into the app's own cache and opens the system
+  /// installer on it.
+  ///
+  /// The file is fetched here rather than handed to a browser: a worker who
+  /// must update should not be sent out of the app, and nothing about where
+  /// the build comes from should ever appear on their screen.
+  ///
+  /// Returns false when Android has not been told this app may install
+  /// packages — the settings page for that is opened instead.
+  Future<bool> downloadAndInstall(AppUpdate update, {void Function(double)? onProgress}) async {
+    final dir = Directory('${(await getTemporaryDirectory()).path}/updates');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+
+    // A part file, renamed only once the whole APK is there: a download cut
+    // halfway must never be handed to the installer.
+    final target = File('${dir.path}/outifor-${update.versionName}.apk');
+    final part = File('${target.path}.part');
+    if (part.existsSync()) part.deleteSync();
+
+    final response = await http.Client().send(http.Request('GET', Uri.parse(update.apkUrl)));
+    if (response.statusCode != 200) {
+      throw HttpException('status ${response.statusCode}');
+    }
+    final total = response.contentLength ?? 0;
+    var received = 0;
+    final sink = part.openWrite();
+    await response.stream
+        .map((chunk) {
+          received += chunk.length;
+          if (total > 0) onProgress?.call(received / total);
+          return chunk;
+        })
+        .pipe(sink);
+    await part.rename(target.path);
+
+    final ok = await _installChannel.invokeMethod<bool>('installApk', {'path': target.path});
+    return ok ?? false;
+  }
+
   /// The last release seen, if this build is still behind it.
   AppUpdate? _cached() {
     final raw = _prefs.getString(_kPending);
@@ -116,6 +160,22 @@ class UpdateService {
     notes: j['notes'] as String? ?? '',
     required: j['required'] as bool? ?? false,
   );
+
+  // Release notes are written by the build, and GitHub can add a changelog
+  // line with a repository URL to them. Nothing of where the app is built
+  // belongs on a customer's phone, so links and bare URLs are stripped.
+  static final _link = RegExp(r'https?://\S+');
+  static final _changelog = RegExp(r'(?:\*\*)?full changelog(?:\*\*)?.*', caseSensitive: false);
+
+  static String _cleanNotes(String raw) {
+    final kept = <String>[];
+    for (final line in raw.replaceAll('[required]', '').split('\n')) {
+      final cleaned = line.replaceAll(_changelog, '').replaceAll(_link, '').trim();
+      if (cleaned.isEmpty) continue;
+      kept.add(cleaned);
+    }
+    return kept.join('\n').trim();
+  }
 
   /// What this build calls itself: 10203 -> "1.2.3".
   ///
@@ -161,7 +221,7 @@ class UpdateService {
       buildNumber: build,
       versionName: name,
       apkUrl: url,
-      notes: notes.replaceAll('[required]', '').trim(),
+      notes: _cleanNotes(notes),
       required: notes.toLowerCase().contains('[required]'),
     );
   }

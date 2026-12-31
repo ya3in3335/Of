@@ -426,7 +426,7 @@
   "updateRequiredTitle": "Mise à jour obligatoire",
   "updateRequiredBody": "Cette version ne peut plus être utilisée. Installez la nouvelle pour continuer.",
   "updateDownload": "Télécharger",
-  "updateInstallHint": "Le téléchargement s’ouvre dans le navigateur ; ouvrez le fichier pour installer.",
+  "updateInstallHint": "Le téléchargement se fait dans l'app, puis l'installation s'ouvre.",
   "updateVersion": "Version {version}",
   "updateAvailable": "La version {version} est disponible",
   "routeSummary": "{distance} · environ {duration} en voiture",
@@ -442,5 +442,15 @@
   "formOpenMaps": "Ouvrir Google Maps",
   "formShareBackHint": "Cherche le commerce dans Google Maps, puis : Partager → OUTIFOR",
   "formPlaceShared": "Position reçue depuis Google Maps",
-  "shareReadingLocation": "Lecture de la position depuis Google Maps..."
+  "shareReadingLocation": "Lecture de la position depuis Google Maps...",
+  "updateDownloading": "Téléchargement {percent} %",
+  "updateAllowInstall": "Autorise l'installation de mises à jour, puis appuie de nouveau.",
+  "updateDownloadFailed": "Le téléchargement a échoué. Vérifie la connexion et réessaie.",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

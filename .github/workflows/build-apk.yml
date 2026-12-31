@@ -221,4 +221,6 @@ jobs:
             [required]
 
             حدّث التطبيق — النسخة القديمة ما بقاتش تخدم.
-          generate_release_notes: true
+          # No generated changelog: it carries the repository's URL, and the
+          # app shows these notes to the people who use it.
+          generate_release_notes: false

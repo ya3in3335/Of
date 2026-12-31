@@ -426,7 +426,7 @@
   "updateRequiredTitle": "تحديث إجباري",
   "updateRequiredBody": "هذي النسخة ما بقاتش تتستعمل. ركّب الجديدة باش تكمّل.",
   "updateDownload": "تحميل",
-  "updateInstallHint": "التحميل يحل في المتصفح؛ حلّ الملف باش تركّب.",
+  "updateInstallHint": "التحميل يتم داخل التطبيق، ومن بعد يفتح التثبيت وحدو.",
   "updateVersion": "النسخة {version}",
   "updateAvailable": "النسخة {version} خرجت",
   "routeSummary": "{distance} · حوالي {duration} بالسيارة",
@@ -442,5 +442,15 @@
   "formOpenMaps": "افتح خرائط قوقل",
   "formShareBackHint": "ابحث على المحل في خرائط قوقل، ومن بعد: مشاركة ← أوتيفور",
   "formPlaceShared": "وصل الموقع من خرائط قوقل",
-  "shareReadingLocation": "نقراو الموقع من خرائط قوقل..."
+  "shareReadingLocation": "نقراو الموقع من خرائط قوقل...",
+  "updateDownloading": "جاري التحميل {percent}%",
+  "updateAllowInstall": "اسمح للتطبيق يركّب التحديثات، ومن بعد اضغط تحميل مرة أخرى.",
+  "updateDownloadFailed": "ما نجحش التحميل. تأكد من الأنترنت وعاود.",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -1489,7 +1489,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateDownload => 'تحميل';
 
   @override
-  String get updateInstallHint => 'التحميل يحل في المتصفح؛ حلّ الملف باش تركّب.';
+  String get updateInstallHint => 'التحميل يتم داخل التطبيق، ومن بعد يفتح التثبيت وحدو.';
+
+
+  @override
+
+  String updateDownloading(int percent) {
+
+    return 'جاري التحميل $percent%';
+
+  }
+
+
+  @override
+
+  String get updateAllowInstall => 'اسمح للتطبيق يركّب التحديثات، ومن بعد اضغط تحميل مرة أخرى.';
+
+
+  @override
+
+  String get updateDownloadFailed => 'ما نجحش التحميل. تأكد من الأنترنت وعاود.';
 
   @override
   String updateVersion(String version) {

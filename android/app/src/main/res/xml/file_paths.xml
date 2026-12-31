@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only thing ever shared out of the app: the update it just downloaded,
+     handed to the system installer. Nothing else is exposed. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

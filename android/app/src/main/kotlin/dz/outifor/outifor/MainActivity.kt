@@ -1,6 +1,10 @@
 package dz.outifor.outifor
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -41,6 +45,17 @@ class MainActivity : FlutterActivity() {
                         result.success(initialText)
                         initialText = null
                     }
+                    // Hands the downloaded APK to the system installer. The
+                    // file never leaves the app's own folder, and the user
+                    // never sees where it came from.
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.error("no_path", "No file to install", null)
+                        } else {
+                            result.success(install(java.io.File(path)))
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -63,6 +78,32 @@ class MainActivity : FlutterActivity() {
         val text = textFrom(intent) ?: return
         val events = sink
         if (events != null) events.success(text) else initialText = text
+    }
+
+    /**
+     * Opens the system installer for [apk].
+     *
+     * Returns false when Android has not been told this app may install
+     * packages; the settings page for that permission is opened instead, so
+     * the person can allow it and tap the button again.
+     */
+    private fun install(apk: java.io.File): Boolean {
+        if (!apk.exists()) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            return false
+        }
+        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", apk)
+        startActivity(
+            Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        return true
     }
 
     private fun textFrom(intent: Intent?): String? {

@@ -758,7 +758,7 @@
   "updateRequiredTitle": "Update required",
   "updateRequiredBody": "This version can no longer be used. Install the new one to carry on.",
   "updateDownload": "Download",
-  "updateInstallHint": "The download opens in your browser; open the file to install.",
+  "updateInstallHint": "The download happens in the app, then the installer opens.",
   "updateVersion": "Version {version}",
   "@updateVersion": {
     "placeholders": {
@@ -822,5 +822,15 @@
   "formOpenMaps": "Open Google Maps",
   "formShareBackHint": "Find the shop in Google Maps, then Share → OUTIFOR",
   "formPlaceShared": "Location received from Google Maps",
-  "shareReadingLocation": "Reading the location from Google Maps..."
+  "shareReadingLocation": "Reading the location from Google Maps...",
+  "updateDownloading": "Downloading {percent}%",
+  "updateAllowInstall": "Allow this app to install updates, then tap download again.",
+  "updateDownloadFailed": "The download failed. Check the connection and try again.",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

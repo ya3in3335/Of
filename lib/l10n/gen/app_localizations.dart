@@ -2684,6 +2684,12 @@ abstract class AppLocalizations {
   /// **'The download opens in your browser; open the file to install.'**
   String get updateInstallHint;
 
+  String updateDownloading(int percent);
+
+  String get updateAllowInstall;
+
+  String get updateDownloadFailed;
+
   /// No description provided for @updateVersion.
   ///
   /// In en, this message translates to:

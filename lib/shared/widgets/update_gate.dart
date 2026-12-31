@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n_ext.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_tokens.dart';
 import '../../core/update_service.dart';
+import 'feedback.dart';
 
 /// Sits over the whole app. A required release covers the screen and cannot be
 /// dismissed, so an old build is not used by mistake; anything else is a strip
@@ -20,6 +20,8 @@ class UpdateGate extends ConsumerStatefulWidget {
 
 class _UpdateGateState extends ConsumerState<UpdateGate> {
   bool _dismissed = false;
+  bool _working = false;
+  double _progress = 0;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -35,9 +37,31 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
     super.dispose();
   }
 
-  Future<void> _download(AppUpdate update) async {
-    final uri = Uri.parse(update.apkUrl);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  /// Fetches the APK inside the app and opens the installer on it. Nobody is
+  /// sent out to a browser, and no address is ever shown.
+  Future<void> _install(AppUpdate update) async {
+    if (_working) return;
+    setState(() {
+      _working = true;
+      _progress = 0;
+    });
+    try {
+      final started = await ref
+          .read(updateServiceProvider)
+          .downloadAndInstall(
+            update,
+            onProgress: (p) {
+              if (mounted) setState(() => _progress = p);
+            },
+          );
+      if (!started && mounted) {
+        showToast(context, context.l10n.updateAllowInstall, kind: ToastKind.error);
+      }
+    } on Object {
+      if (mounted) showToast(context, context.l10n.updateDownloadFailed, kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
   }
 
   @override
@@ -49,12 +73,19 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
       children: [
         widget.child,
         if (update.required)
-          _RequiredSheet(update: update, onDownload: () => _download(update))
+          _RequiredSheet(
+            update: update,
+            onDownload: () => _install(update),
+            working: _working,
+            progress: _progress,
+          )
         else if (!_dismissed)
           SafeArea(
             child: _Strip(
               update: update,
-              onDownload: () => _download(update),
+              onDownload: () => _install(update),
+              working: _working,
+              progress: _progress,
               onDismiss: () => setState(() => _dismissed = true),
             ),
           ),
@@ -66,9 +97,16 @@ class _UpdateGateState extends ConsumerState<UpdateGate> {
 /// The blocking one. No close button, no gesture out: the only way on is the
 /// new version.
 class _RequiredSheet extends StatelessWidget {
-  const _RequiredSheet({required this.update, required this.onDownload});
+  const _RequiredSheet({
+    required this.update,
+    required this.onDownload,
+    required this.working,
+    required this.progress,
+  });
   final AppUpdate update;
   final VoidCallback onDownload;
+  final bool working;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -126,12 +164,27 @@ class _RequiredSheet extends StatelessWidget {
                           ),
                         ],
                         const SizedBox(height: Space.lg),
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                          onPressed: onDownload,
-                          icon: const Icon(Icons.download_rounded),
-                          label: Text(l10n.updateDownload),
-                        ),
+                        if (working) ...[
+                          ClipRRect(
+                            borderRadius: Radii.field,
+                            child: LinearProgressIndicator(
+                              value: progress > 0 ? progress : null,
+                              minHeight: 10,
+                            ),
+                          ),
+                          const SizedBox(height: Space.xs),
+                          Text(
+                            l10n.updateDownloading((progress * 100).round()),
+                            style: text.labelMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                        ] else
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                            onPressed: onDownload,
+                            icon: const Icon(Icons.download_rounded),
+                            label: Text(l10n.updateDownload),
+                          ),
                         const SizedBox(height: Space.xs),
                         Text(
                           l10n.updateInstallHint,
@@ -153,10 +206,18 @@ class _RequiredSheet extends StatelessWidget {
 
 /// The polite one, for a release that is merely newer.
 class _Strip extends StatelessWidget {
-  const _Strip({required this.update, required this.onDownload, required this.onDismiss});
+  const _Strip({
+    required this.update,
+    required this.onDownload,
+    required this.onDismiss,
+    required this.working,
+    required this.progress,
+  });
   final AppUpdate update;
   final VoidCallback onDownload;
   final VoidCallback onDismiss;
+  final bool working;
+  final double progress;
 
   @override
   Widget build(BuildContext context) {
@@ -182,11 +243,25 @@ class _Strip extends StatelessWidget {
                     style: text.bodySmall?.copyWith(color: Colors.white),
                   ),
                 ),
-                TextButton(
-                  onPressed: onDownload,
-                  style: TextButton.styleFrom(foregroundColor: AppColors.cyan),
-                  child: Text(l10n.updateDownload),
-                ),
+                if (working)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+                    child: SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        value: progress > 0 ? progress : null,
+                        color: AppColors.cyan,
+                      ),
+                    ),
+                  )
+                else
+                  TextButton(
+                    onPressed: onDownload,
+                    style: TextButton.styleFrom(foregroundColor: AppColors.cyan),
+                    child: Text(l10n.updateDownload),
+                  ),
                 IconButton(
                   tooltip: l10n.actionCancel,
                   onPressed: onDismiss,
