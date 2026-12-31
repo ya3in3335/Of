@@ -45,12 +45,12 @@ class GeocodingResult {
 /// almost never in OpenStreetMap. Nominatim stays as the fallback, so search
 /// keeps working before the Google key is set and if the function is down.
 class GeocodingService {
-  GeocodingService({http.Client? client, SupabaseClient? supabase})
-    : _client = client ?? http.Client(),
-      _supabase = supabase;
+  GeocodingService({http.Client? client, this.supabase}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  final SupabaseClient? _supabase;
+
+  /// null in tests and before sign-in; search then uses OpenStreetMap only.
+  final SupabaseClient? supabase;
 
   Future<List<GeocodingResult>> search(String query, {String language = 'fr', LatLng? near}) async {
     final text = query.trim();
@@ -63,7 +63,7 @@ class GeocodingService {
   /// null when Places is unavailable (no key, no session, any error), which
   /// tells [search] to fall back rather than show the user an error.
   Future<List<GeocodingResult>?> _searchPlaces(String text, {required String language, LatLng? near}) async {
-    final supabase = _supabase;
+    final supabase = this.supabase;
     if (supabase == null || supabase.auth.currentSession == null) return null;
     try {
       final response = await supabase.functions.invoke(
