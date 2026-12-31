@@ -47,8 +47,13 @@ class SharedPlaceService {
   }
 
   /// Text shared while the app is running.
-  Stream<String> get incoming =>
-      _events.receiveBroadcastStream().map((e) => e as String).where((s) => s.trim().isNotEmpty);
+  /// Errors are swallowed: on a platform with no such channel the app simply
+  /// never receives a share, which is not a failure worth surfacing.
+  Stream<String> get incoming => _events
+      .receiveBroadcastStream()
+      .handleError((Object _) {})
+      .map((e) => e as String)
+      .where((s) => s.trim().isNotEmpty);
 
   static final _url = RegExp(r'https?://[^\s<>"]+');
 

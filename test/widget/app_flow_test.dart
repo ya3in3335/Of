@@ -24,6 +24,16 @@ void main() {
       const MethodChannel('plugins.flutter.io/path_provider'),
       (call) async => tmp.path,
     );
+    // The app listens for a place shared in from Google Maps; without the
+    // Android side there is no channel to listen on.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dz.outifor/share'),
+      (call) async => null,
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockStreamHandler(
+      const EventChannel('dz.outifor/share-events'),
+      MockStreamHandler.inline(onListen: (arguments, sink) {}),
+    );
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
