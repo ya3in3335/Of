@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n_ext.dart';
 import '../../core/providers.dart';
 import '../../core/router/app_router.dart';
-import '../../core/theme/app_tokens.dart';
 import '../../data/services/shared_place_service.dart';
 import 'feedback.dart';
 import 'maps_point_resolver.dart';
@@ -66,6 +65,10 @@ class _ShareIntakeState extends ConsumerState<ShareIntake> {
         _resolvingName = read.name;
         _resolvingText = text;
       });
+      // Open the form straight away rather than holding the user on a banner:
+      // reading the page takes a few seconds, and the point drops into the
+      // form by itself the moment it is known.
+      _openForm();
       return;
     }
     _reportUnreadable(text);
@@ -95,7 +98,10 @@ class _ShareIntakeState extends ConsumerState<ShareIntake> {
 
   void _deliver(SharedPlace place) {
     ref.read(pendingSharedPlaceProvider.notifier).put(place);
+    _openForm();
+  }
 
+  void _openForm() {
     final router = ref.read(routerProvider);
     final here = router.routerDelegate.currentConfiguration.uri.path;
     // A form already on screen picks the place up itself; pushing another one
@@ -112,40 +118,9 @@ class _ShareIntakeState extends ConsumerState<ShareIntake> {
     return Stack(
       children: [
         widget.child,
-        // Out of sight, but it has to be in the tree to run at all.
+        // One pixel, out of sight. It has to be in the tree to run at all,
+        // but the user is already filling the form and never sees it.
         Positioned(left: -4, top: -4, child: MapsPointResolver(url: url, onResolved: _onResolved)),
-        Positioned(
-          left: Space.md,
-          right: Space.md,
-          bottom: Space.lg,
-          child: IgnorePointer(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-              decoration: BoxDecoration(
-                color: const Color(0xFF0E2340),
-                borderRadius: Radii.field,
-                boxShadow: Shadows.floating,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                  ),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Text(
-                      context.l10n.shareReadingLocation,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
